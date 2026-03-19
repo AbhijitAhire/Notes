@@ -1,0 +1,2742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>.NET MVC – Complete Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161923;
+    --card: #1c2130;
+    --border: #2a3347;
+    --accent: #4f8ef7;
+    --accent2: #38d9a9;
+    --accent3: #f7934f;
+    --accent4: #c084fc;
+    --text: #e2e8f0;
+    --muted: #8899b0;
+    --code-bg: #111520;
+    --tag-bg: #1e2a42;
+    --topbar-h: 56px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+
+  /* ── LAYOUT ── */
+  .layout { display: flex; min-height: 100vh; }
+
+  /* ── TOP BAR (mobile only) ── */
+  .topbar {
+    display: none;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    height: var(--topbar-h);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    align-items: center; justify-content: space-between;
+    padding: 0 18px;
+  }
+  .topbar-title { font-size: 14px; font-weight: 600; color: var(--accent); letter-spacing: .06em; }
+  .hamburger {
+    background: none; border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 10px; cursor: pointer; display: flex; flex-direction: column;
+    gap: 4px; transition: border-color .2s;
+  }
+  .hamburger:hover { border-color: var(--accent); }
+  .hamburger span { display: block; width: 20px; height: 2px; background: var(--muted); border-radius: 2px; transition: all .25s; }
+  .hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+  /* ── OVERLAY ── */
+  .overlay {
+    display: none; position: fixed; inset: 0; z-index: 149;
+    background: rgba(0,0,0,.55); backdrop-filter: blur(2px);
+  }
+  .overlay.show { display: block; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 270px; min-width: 270px; background: var(--surface);
+    border-right: 1px solid var(--border); padding: 28px 0;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .sidebar-title {
+    font-size: 13px; font-weight: 600; color: var(--accent);
+    letter-spacing: .12em; text-transform: uppercase;
+    padding: 0 24px 16px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 24px; cursor: pointer; font-size: 13.5px; color: var(--muted);
+    border-left: 3px solid transparent; transition: all .15s;
+  }
+  .nav-item:hover { color: var(--text); background: rgba(79,142,247,.07); }
+  .nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(79,142,247,.1); font-weight: 500; }
+  .nav-num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--border); min-width: 20px; }
+
+  /* ── MAIN ── */
+  .main { flex: 1; padding: 48px 56px 80px; max-width: 900px; min-width: 0; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── HEADER ── */
+  .page-header { margin-bottom: 40px; }
+  .topic-badge {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase;
+    background: var(--tag-bg); color: var(--accent);
+    padding: 4px 12px; border-radius: 20px;
+    border: 1px solid rgba(79,142,247,.3); margin-bottom: 14px;
+  }
+  .page-title { font-size: 32px; font-weight: 700; color: #fff; line-height: 1.25; }
+  .page-subtitle { font-size: 15px; color: var(--muted); margin-top: 8px; }
+
+  /* ── CARDS ── */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+  .card-title { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .card-title .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot-blue { background: var(--accent); }
+  .dot-green { background: var(--accent2); }
+  .dot-orange { background: var(--accent3); }
+  .dot-purple { background: var(--accent4); }
+
+  /* ── CODE ── */
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px 18px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px;
+    line-height: 1.65; overflow-x: auto; margin: 14px 0; color: #c9d3e0;
+    -webkit-overflow-scrolling: touch;
+  }
+  .kw { color: #79b8ff; } .cl { color: #b392f0; } .str { color: #9ecbff; }
+  .cm { color: #6a737d; font-style: italic; } .fn { color: #f9c513; } .num { color: #f8994a; }
+
+  /* ── HIGHLIGHT BOXES ── */
+  .note { background: rgba(79,142,247,.08); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 16px 0; font-size: 14px; }
+  .tip  { background: rgba(56,217,169,.08); border-left: 3px solid var(--accent2); border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 16px 0; font-size: 14px; }
+  .warn { background: rgba(247,147,79,.08); border-left: 3px solid var(--accent3); border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 16px 0; font-size: 14px; }
+
+  /* ── TAGS ── */
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .tag { font-size: 12px; padding: 4px 12px; border-radius: 20px; background: var(--tag-bg); border: 1px solid var(--border); color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 16px 0; border-radius: 8px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 360px; }
+  th { background: var(--tag-bg); padding: 10px 14px; text-align: left; color: var(--accent); font-weight: 500; font-size: 13px; white-space: nowrap; }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text); }
+  tr:last-child td { border-bottom: none; }
+  .table-wrap table { border: none; border-radius: 0; }
+
+  /* ── STEPS ── */
+  .steps { counter-reset: step; }
+  .step { display: flex; gap: 16px; margin-bottom: 20px; }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    width: 28px; height: 28px; min-width: 28px; border-radius: 50%;
+    background: var(--tag-bg); border: 1px solid var(--accent);
+    color: var(--accent); font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 2px; font-family: 'IBM Plex Mono', monospace;
+  }
+  .step-content h4 { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .step-content p  { font-size: 13.5px; color: var(--muted); margin-bottom: 0; }
+
+  /* ── GRID ── */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* ── FLOW ── */
+  .flow { display: flex; align-items: center; gap: 0; flex-wrap: wrap; margin: 16px 0; row-gap: 8px; }
+  .flow-box { background: var(--tag-bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 13px; font-size: 12.5px; font-weight: 500; }
+  .flow-box.accent { border-color: var(--accent); color: var(--accent); }
+  .flow-box.green  { border-color: var(--accent2); color: var(--accent2); }
+  .flow-box.orange { border-color: var(--accent3); color: var(--accent3); }
+  .flow-arrow { color: var(--muted); padding: 0 6px; font-size: 16px; }
+
+  /* ── TYPOGRAPHY ── */
+  p       { font-size: 14.5px; color: var(--muted); margin-bottom: 12px; }
+  h3      { font-size: 17px; font-weight: 600; color: var(--text); margin: 24px 0 10px; }
+  ul, ol  { padding-left: 20px; color: var(--muted); font-size: 14px; }
+  li      { margin-bottom: 6px; }
+  strong  { color: var(--text); }
+  code    { font-family: 'IBM Plex Mono', monospace; background: var(--code-bg); padding: 2px 7px; border-radius: 4px; font-size: 12.5px; color: #c9d3e0; border: 1px solid var(--border); word-break: break-all; }
+
+  /* ════════════════════════════════
+     RESPONSIVE BREAKPOINTS
+  ════════════════════════════════ */
+
+  /* Tablet: 768px – 1024px */
+  @media (max-width: 1024px) {
+    .sidebar { width: 230px; min-width: 230px; }
+    .main { padding: 40px 36px 80px; }
+    .page-title { font-size: 26px; }
+  }
+
+  /* Mobile: ≤ 768px — sidebar becomes drawer */
+  @media (max-width: 768px) {
+    /* Show top bar */
+    .topbar { display: flex; }
+
+    /* Main gets top padding for topbar */
+    .main { padding: calc(var(--topbar-h) + 28px) 18px 80px; max-width: 100%; }
+
+    /* Sidebar becomes full-height off-canvas drawer */
+    .sidebar {
+      position: fixed; top: 0; left: 0; z-index: 150;
+      height: 100vh; width: 280px; min-width: unset;
+      transform: translateX(-100%);
+      transition: transform .28s cubic-bezier(.4,0,.2,1);
+      padding-top: 72px;
+      box-shadow: 4px 0 24px rgba(0,0,0,.4);
+    }
+    .sidebar.open { transform: translateX(0); }
+
+    /* Typography scale down */
+    .page-title    { font-size: 22px; }
+    .page-subtitle { font-size: 13px; }
+    h3             { font-size: 15px; }
+    p, li          { font-size: 13.5px; }
+    pre            { font-size: 11.5px; padding: 14px 14px; }
+    .note, .tip, .warn { font-size: 13px; padding: 12px 14px; }
+    td, th         { font-size: 12.5px; padding: 8px 10px; }
+    .card          { padding: 18px 16px; }
+    .card-title    { font-size: 14.5px; }
+
+    /* 2-col grid → 1 col on mobile */
+    .grid2 { grid-template-columns: 1fr; }
+
+    /* Flow wraps nicely */
+    .flow { row-gap: 6px; }
+    .flow-box { font-size: 11.5px; padding: 6px 10px; }
+  }
+
+  /* Footer responsive */
+  @media (max-width: 768px) {
+    footer {
+      flex-direction: column !important;
+      align-items: center !important;
+      text-align: center;
+      padding: 20px 18px !important;
+      gap: 12px !important;
+    }
+  }
+
+  /* Very small: ≤ 380px */
+  @media (max-width: 380px) {
+    .main { padding: calc(var(--topbar-h) + 20px) 14px 60px; }
+    .page-title { font-size: 19px; }
+    pre { font-size: 10.5px; }
+  }
+  /* ── INTERVIEW Q&A ── */
+  .iq-tabs { display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
+  .iq-tab {
+    padding: 8px 20px; border-radius: 20px; font-size: 13px; font-weight: 500;
+    border: 1px solid var(--border); cursor: pointer; color: var(--muted);
+    background: var(--tag-bg); transition: all .15s;
+  }
+  .iq-tab:hover { color: var(--text); border-color: var(--muted); }
+  .iq-tab.active-easy   { background: rgba(56,217,169,.12); color: var(--accent2); border-color: var(--accent2); }
+  .iq-tab.active-medium { background: rgba(247,147,79,.12); color: var(--accent3); border-color: var(--accent3); }
+  .iq-tab.active-hard   { background: rgba(224,62,62,.12);  color: #e03e3e;        border-color: #e03e3e; }
+  .iq-panel { display: none; }
+  .iq-panel.active { display: block; }
+  .iq-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 20px; margin-bottom: 20px;
+  }
+  .iq-badge.easy   { background: rgba(56,217,169,.12); color: var(--accent2); border: 1px solid rgba(56,217,169,.3); }
+  .iq-badge.medium { background: rgba(247,147,79,.12);  color: var(--accent3); border: 1px solid rgba(247,147,79,.3); }
+  .iq-badge.hard   { background: rgba(224,62,62,.12);   color: #e03e3e;        border: 1px solid rgba(224,62,62,.3); }
+  .qa-item {
+    border: 1px solid var(--border); border-radius: 10px;
+    margin-bottom: 12px; overflow: hidden;
+  }
+  .qa-q {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 16px 20px; cursor: pointer; background: var(--card);
+    font-size: 14px; font-weight: 500; color: var(--text); user-select: none;
+    transition: background .15s;
+  }
+  .qa-q:hover { background: #1f2740; }
+  .qa-q .qnum {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    color: var(--muted); min-width: 28px; margin-top: 2px;
+  }
+  .qa-q .qtxt { flex: 1; line-height: 1.5; }
+  .qa-q .chevron {
+    font-size: 16px; color: var(--muted); transition: transform .25s; flex-shrink: 0; margin-top: 1px;
+  }
+  .qa-item.open .chevron { transform: rotate(180deg); }
+  .qa-a {
+    display: none; padding: 0 20px 18px 56px;
+    font-size: 13.5px; color: var(--muted); line-height: 1.75;
+    background: var(--card); border-top: 1px solid var(--border);
+  }
+  .qa-item.open .qa-a { display: block; padding-top: 14px; }
+  .qa-a strong { color: var(--text); }
+  .qa-a code   { font-size: 12px; }
+  .qa-a pre    { margin: 10px 0; font-size: 12px; padding: 12px 14px; }
+  .qa-a ul     { margin: 8px 0 0; padding-left: 18px; }
+  .qa-a li     { margin-bottom: 5px; }
+
+  /* ── Resource Cards ── */
+  .res-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+    margin: 16px 0 28px;
+  }
+  .res-card {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px;
+    text-decoration: none; color: inherit;
+    transition: border-color .2s, background .2s;
+    cursor: pointer;
+  }
+  .res-card:hover { border-color: var(--accent); background: #1f2740; }
+  .res-icon {
+    width: 44px; height: 44px; min-width: 44px;
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  }
+  .res-body { flex: 1; min-width: 0; }
+  .res-title { font-size: 13.5px; font-weight: 500; color: var(--text); line-height: 1.4; margin-bottom: 3px; }
+  .res-sub   { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .res-tag   {
+    display: inline-block; font-size: 10px; font-weight: 600;
+    letter-spacing: .07em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 10px;
+  }
+  .tag-official { background: rgba(79,142,247,.15);  color: var(--accent); }
+  .tag-youtube  { background: rgba(224,62,62,.15);   color: #e03e3e; }
+  .tag-free     { background: rgba(56,217,169,.15);  color: var(--accent2); }
+  .tag-tool     { background: rgba(192,132,252,.15); color: var(--accent4); }
+  .res-arrow { font-size: 16px; color: var(--muted); flex-shrink: 0; }
+  @media (max-width: 768px) {
+    .res-grid { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- Mobile top bar -->
+<header class="topbar">
+  <span class="topbar-title">.NET MVC Notes</span>
+  <button class="hamburger" id="ham" onclick="toggleSidebar()" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<!-- Overlay (closes sidebar when tapped) -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-title">.NET MVC Notes</div>
+  <div class="nav-item active" onclick="show(0)"><span class="nav-num">01</span> Introduction</div>
+  <div class="nav-item" onclick="show(1)"><span class="nav-num">02</span> MVC Pattern</div>
+  <div class="nav-item" onclick="show(2)"><span class="nav-num">03</span> Controllers</div>
+  <div class="nav-item" onclick="show(3)"><span class="nav-num">04</span> Views & Razor</div>
+  <div class="nav-item" onclick="show(4)"><span class="nav-num">05</span> Models</div>
+  <div class="nav-item" onclick="show(5)"><span class="nav-num">06</span> Routing</div>
+  <div class="nav-item" onclick="show(6)"><span class="nav-num">07</span> Forms & Validation</div>
+  <div class="nav-item" onclick="show(7)"><span class="nav-num">08</span> Entity Framework</div>
+  <div class="nav-item" onclick="show(8)"><span class="nav-num">09</span> Layouts & Partial Views</div>
+  <div class="nav-item" onclick="show(9)"><span class="nav-num">10</span> Authentication</div>
+  <div class="nav-item" onclick="show(10)"><span class="nav-num">11</span> Web API Basics</div>
+  <div class="nav-item" onclick="show(11)"><span class="nav-num">12</span> Middleware</div>
+  <div class="nav-item" onclick="show(12)"><span class="nav-num">13</span> Dependency Injection</div>
+  <div class="nav-item" onclick="show(13)"><span class="nav-num">14</span> SignalR (Real-time)</div>
+  <div class="nav-item" onclick="show(14)"><span class="nav-num">15</span> Repository Pattern</div>
+  <div class="nav-item" onclick="show(15)"><span class="nav-num">16</span> CQRS Pattern</div>
+  <div class="nav-item" onclick="show(16)"><span class="nav-num">17</span> Unit Testing</div>
+  <div class="nav-item" onclick="show(17)"><span class="nav-num">18</span> Blazor</div>
+  <div class="nav-item" onclick="show(18)"><span class="nav-num">19</span> gRPC</div>
+  <div class="nav-item" onclick="show(19)"><span class="nav-num">20</span> Docker + .NET</div>
+  <div class="nav-item" onclick="show(20)"><span class="nav-num">21</span> Azure Deployment</div>
+  <div class="nav-item" onclick="show(21)"><span class="nav-num">22</span> Full CRUD App</div>
+  <div class="nav-item" onclick="show(22)"><span class="nav-num">23</span> Interview Questions</div>
+  <div class="nav-item" onclick="show(23)"><span class="nav-num">24</span> Free Resources</div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- 01 Introduction -->
+<div class="section active" id="s0">
+  <div class="page-header">
+    <div class="topic-badge">Topic 01</div>
+    <div class="page-title">Introduction to .NET MVC</div>
+    <div class="page-subtitle">What is ASP.NET Core MVC and why do we use it?</div>
+  </div>
+  <p>ASP.NET Core MVC is a <strong>web framework by Microsoft</strong> for building websites and web APIs. It uses the MVC (Model-View-Controller) design pattern to organize your code in a clean, maintainable way.</p>
+  <div class="card">
+    <div class="card-title"><span class="dot dot-blue"></span>Think of it like a Restaurant 🍽️</div>
+    <table>
+      <tr><th>Restaurant Role</th><th>MVC Equivalent</th><th>What it does</th></tr>
+      <tr><td>Waiter</td><td><strong>Controller</strong></td><td>Takes request, talks to kitchen &amp; delivers food</td></tr>
+      <tr><td>Kitchen / Chef</td><td><strong>Model</strong></td><td>Prepares and holds the actual data/logic</td></tr>
+      <tr><td>Plate / Presentation</td><td><strong>View</strong></td><td>Shows the final result to the user (HTML)</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="dot dot-green"></span>Why use ASP.NET Core MVC?</div>
+    <ul>
+      <li>Separates concerns — UI, logic, and data are independent</li>
+      <li>Easy to test each part individually</li>
+      <li>Cross-platform: runs on Windows, Linux, Mac</li>
+      <li>High performance — one of the fastest web frameworks</li>
+      <li>Huge community and Microsoft support</li>
+    </ul>
+  </div>
+  <div class="note">💡 <strong>ASP.NET Core MVC</strong> is the modern version. The older one is just "ASP.NET MVC". Always prefer ASP.NET <em>Core</em> for new projects.</div>
+  <h3>Typical Project Structure</h3>
+  <pre><span class="cm">MyWebApp/
+├── Controllers/        ← Your controller files
+│   └── HomeController.cs
+├── Models/             ← Data classes
+│   └── Product.cs
+├── Views/              ← HTML templates
+│   ├── Home/
+│   │   └── Index.cshtml
+│   └── Shared/
+│       └── _Layout.cshtml
+├── wwwroot/            ← Static files (CSS, JS, images)
+├── appsettings.json    ← Configuration
+└── Program.cs          ← App startup</span></pre>
+</div>
+
+<!-- 02 MVC Pattern -->
+<div class="section" id="s1">
+  <div class="page-header">
+    <div class="topic-badge">Topic 02</div>
+    <div class="page-title">The MVC Pattern</div>
+    <div class="page-subtitle">How Model, View, and Controller work together</div>
+  </div>
+  <p>MVC stands for <strong>Model – View – Controller</strong>. It's a way of organizing your code so that different parts of your app don't get all tangled up.</p>
+  <h3>Request Flow</h3>
+  <div class="flow">
+    <div class="flow-box accent">Browser Request</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box accent">Router</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box orange">Controller</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box green">Model (data)</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box orange">Controller</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box" style="border-color:#c084fc;color:#c084fc">View (HTML)</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box accent">Browser Response</div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title"><span class="dot dot-green"></span>Model</div>
+      <ul>
+        <li>Represents your data</li>
+        <li>Contains business logic</li>
+        <li>Talks to the database</li>
+        <li>Example: <code>Product</code>, <code>User</code>, <code>Order</code></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot dot-purple"></span>View</div>
+      <ul>
+        <li>HTML + Razor syntax</li>
+        <li>Only shows data, no logic</li>
+        <li>Gets data from Controller via ViewModel</li>
+        <li>Files end in <code>.cshtml</code></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot dot-orange"></span>Controller</div>
+      <ul>
+        <li>Handles HTTP requests</li>
+        <li>Calls model/service for data</li>
+        <li>Decides which View to show</li>
+        <li>Files end in <code>Controller.cs</code></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot dot-blue"></span>Router</div>
+      <ul>
+        <li>Maps URLs to Controllers</li>
+        <li><code>/Home/Index</code> → HomeController.Index()</li>
+        <li>Configured in <code>Program.cs</code></li>
+      </ul>
+    </div>
+  </div>
+  <div class="tip">✅ <strong>Golden Rule:</strong> Fat Models, Skinny Controllers. Keep business logic in Models/Services, not in Controllers.</div>
+</div>
+
+<!-- 03 Controllers -->
+<div class="section" id="s2">
+  <div class="page-header">
+    <div class="topic-badge">Topic 03</div>
+    <div class="page-title">Controllers</div>
+    <div class="page-subtitle">The brain of your MVC app — handles requests and sends responses</div>
+  </div>
+  <p>A Controller is a C# class that <strong>receives HTTP requests</strong> and returns a response (usually a View or data). Each public method is called an <strong>Action Method</strong>.</p>
+  <div class="card">
+    <div class="card-title"><span class="dot dot-orange"></span>Basic Controller Example</div>
+<pre><span class="kw">using</span> Microsoft.AspNetCore.Mvc;
+
+<span class="kw">public class</span> <span class="cl">HomeController</span> : <span class="cl">Controller</span>
+{
+    <span class="cm">// Handles GET /Home/Index</span>
+    <span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Index</span>()
+    {
+        <span class="kw">return</span> <span class="fn">View</span>();  <span class="cm">// Returns Views/Home/Index.cshtml</span>
+    }
+
+    <span class="cm">// Handles GET /Home/About</span>
+    <span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">About</span>()
+    {
+        <span class="kw">var</span> message = <span class="str">"Hello from About page!"</span>;
+        <span class="kw">return</span> <span class="fn">View</span>(<span class="str">"About"</span>, message);
+    }
+}</pre>
+  </div>
+  <h3>Common Return Types</h3>
+  <table>
+    <tr><th>Method</th><th>What it returns</th><th>Use case</th></tr>
+    <tr><td><code>View()</code></td><td>HTML page</td><td>Normal web pages</td></tr>
+    <tr><td><code>RedirectToAction()</code></td><td>Redirect to another action</td><td>After form submit</td></tr>
+    <tr><td><code>Json(data)</code></td><td>JSON response</td><td>AJAX / API calls</td></tr>
+    <tr><td><code>NotFound()</code></td><td>404 error</td><td>Resource not found</td></tr>
+    <tr><td><code>BadRequest()</code></td><td>400 error</td><td>Invalid input</td></tr>
+    <tr><td><code>Content("text")</code></td><td>Plain text</td><td>Simple text output</td></tr>
+  </table>
+  <h3>HTTP Methods</h3>
+<pre><span class="cm">// GET – show form</span>
+[<span class="cl">HttpGet</span>]
+<span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Create</span>() => <span class="fn">View</span>();
+
+<span class="cm">// POST – process form submission</span>
+[<span class="cl">HttpPost</span>]
+<span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Create</span>(<span class="cl">Product</span> product)
+{
+    <span class="cm">// save product...</span>
+    <span class="kw">return</span> <span class="fn">RedirectToAction</span>(<span class="str">"Index"</span>);
+}</pre>
+  <div class="note">📌 By default, action methods respond to GET. Add <code>[HttpPost]</code>, <code>[HttpPut]</code>, <code>[HttpDelete]</code> attributes to handle other HTTP methods.</div>
+</div>
+
+<!-- 04 Views & Razor -->
+<div class="section" id="s3">
+  <div class="page-header">
+    <div class="topic-badge">Topic 04</div>
+    <div class="page-title">Views & Razor Syntax</div>
+    <div class="page-subtitle">Writing HTML templates with C# logic using Razor</div>
+  </div>
+  <p>Views are <code>.cshtml</code> files — HTML mixed with <strong>Razor syntax</strong>. Razor lets you write C# code inside HTML using the <code>@</code> symbol.</p>
+  <div class="card">
+    <div class="card-title"><span class="dot dot-purple"></span>Razor Basics</div>
+<pre><span class="cm">&lt;!-- Display a variable --&gt;</span>
+<span class="kw">&lt;h1&gt;</span>Hello, @Model.Name<span class="kw">&lt;/h1&gt;</span>
+
+<span class="cm">&lt;!-- C# code block --&gt;</span>
+@{
+    <span class="kw">var</span> today = DateTime.Now.ToString(<span class="str">"dd/MM/yyyy"</span>);
+}
+<span class="kw">&lt;p&gt;</span>Today is @today<span class="kw">&lt;/p&gt;</span>
+
+<span class="cm">&lt;!-- If/else --&gt;</span>
+@<span class="kw">if</span> (Model.Price > <span class="num">100</span>)
+{
+    <span class="kw">&lt;span&gt;</span>Expensive!<span class="kw">&lt;/span&gt;</span>
+}
+<span class="kw">else</span>
+{
+    <span class="kw">&lt;span&gt;</span>Affordable<span class="kw">&lt;/span&gt;</span>
+}
+
+<span class="cm">&lt;!-- Loop through list --&gt;</span>
+@<span class="kw">foreach</span> (<span class="kw">var</span> item <span class="kw">in</span> Model.Products)
+{
+    <span class="kw">&lt;li&gt;</span>@item.Name - ₹@item.Price<span class="kw">&lt;/li&gt;</span>
+}</pre>
+  </div>
+  <h3>Passing Data to Views</h3>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title"><span class="dot dot-blue"></span>ViewBag (Dynamic)</div>
+<pre><span class="cm">// In Controller:</span>
+ViewBag.Title = <span class="str">"My Page"</span>;
+
+<span class="cm">// In View:</span>
+<span class="kw">&lt;h1&gt;</span>@ViewBag.Title<span class="kw">&lt;/h1&gt;</span></pre>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot dot-green"></span>Strongly Typed Model</div>
+<pre><span class="cm">// In Controller:</span>
+<span class="kw">var</span> p = <span class="kw">new</span> Product{Name=<span class="str">"Pen"</span>};
+<span class="kw">return</span> <span class="fn">View</span>(p);
+
+<span class="cm">// In View (.cshtml):</span>
+@model Product
+<span class="kw">&lt;p&gt;</span>@Model.Name<span class="kw">&lt;/p&gt;</span></pre>
+    </div>
+  </div>
+  <div class="tip">✅ <strong>Best Practice:</strong> Always prefer strongly-typed models (<code>@model</code>) over <code>ViewBag</code>. You get IntelliSense, compile-time errors, and cleaner code.</div>
+</div>
+
+<!-- 05 Models -->
+<div class="section" id="s4">
+  <div class="page-header">
+    <div class="topic-badge">Topic 05</div>
+    <div class="page-title">Models</div>
+    <div class="page-subtitle">C# classes that represent your data</div>
+  </div>
+  <p>A Model is just a <strong>plain C# class</strong> that represents data in your application. Think of it as a blueprint for your data.</p>
+  <div class="card">
+    <div class="card-title"><span class="dot dot-green"></span>Simple Model</div>
+<pre><span class="kw">public class</span> <span class="cl">Product</span>
+{
+    <span class="kw">public int</span>    Id      { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> Name    { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public decimal</span> Price  { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public bool</span>   InStock { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</pre>
+  </div>
+  <h3>Data Annotations (Validation Rules on Model)</h3>
+<pre><span class="kw">using</span> System.ComponentModel.DataAnnotations;
+
+<span class="kw">public class</span> <span class="cl">Product</span>
+{
+    <span class="kw">public int</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    [<span class="cl">Required</span>(ErrorMessage = <span class="str">"Name is required"</span>)]
+    [<span class="cl">StringLength</span>(<span class="num">100</span>)]
+    <span class="kw">public string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    [<span class="cl">Range</span>(<span class="num">1</span>, <span class="num">99999</span>, ErrorMessage = <span class="str">"Price must be 1–99999"</span>)]
+    <span class="kw">public decimal</span> Price { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    [<span class="cl">EmailAddress</span>]
+    <span class="kw">public string</span> ContactEmail { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</pre>
+  <h3>ViewModel vs Model</h3>
+  <table>
+    <tr><th>Model</th><th>ViewModel</th></tr>
+    <tr><td>Maps directly to a database table</td><td>Custom shape for a specific View</td></tr>
+    <tr><td>e.g. <code>Product</code></td><td>e.g. <code>ProductListViewModel</code></td></tr>
+    <tr><td>Shared across the app</td><td>Only used in one View</td></tr>
+  </table>
+  <div class="note">📌 <strong>ViewModel</strong> is useful when a View needs data from multiple models, or only a subset of a model's properties.</div>
+</div>
+
+<!-- 06 Routing -->
+<div class="section" id="s5">
+  <div class="page-header">
+    <div class="topic-badge">Topic 06</div>
+    <div class="page-title">Routing</div>
+    <div class="page-subtitle">How URLs map to Controller Actions</div>
+  </div>
+  <p>Routing decides: <em>"When user visits this URL, which controller and action method should run?"</em></p>
+  <div class="card">
+    <div class="card-title"><span class="dot dot-blue"></span>Default Route Pattern</div>
+    <p style="font-size:13px;color:var(--muted)">URL structure: <code style="font-size:14px">/{controller}/{action}/{id?}</code></p>
+    <table>
+      <tr><th>URL</th><th>Controller</th><th>Action</th></tr>
+      <tr><td><code>/</code></td><td>Home</td><td>Index</td></tr>
+      <tr><td><code>/Products</code></td><td>Products</td><td>Index</td></tr>
+      <tr><td><code>/Products/Details/5</code></td><td>Products</td><td>Details(5)</td></tr>
+      <tr><td><code>/Admin/Users</code></td><td>Admin</td><td>Users</td></tr>
+    </table>
+  </div>
+  <h3>Setting up Routing in Program.cs</h3>
+<pre>app.<span class="fn">MapControllerRoute</span>(
+    name: <span class="str">"default"</span>,
+    pattern: <span class="str">"{controller=Home}/{action=Index}/{id?}"</span>
+);</pre>
+  <h3>Attribute Routing (More Control)</h3>
+<pre>[<span class="cl">Route</span>(<span class="str">"products"</span>)]
+<span class="kw">public class</span> <span class="cl">ProductController</span> : <span class="cl">Controller</span>
+{
+    [<span class="cl">Route</span>(<span class="str">""</span>)]                    <span class="cm">// GET /products</span>
+    <span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Index</span>() => <span class="fn">View</span>();
+
+    [<span class="cl">Route</span>(<span class="str">"{id:int}"</span>)]           <span class="cm">// GET /products/5</span>
+    <span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Details</span>(<span class="kw">int</span> id) => <span class="fn">View</span>();
+
+    [<span class="cl">Route</span>(<span class="str">"search/{term}"</span>)]     <span class="cm">// GET /products/search/laptop</span>
+    <span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Search</span>(<span class="kw">string</span> term) => <span class="fn">View</span>();
+}</pre>
+  <div class="tip">✅ Use <strong>Attribute Routing</strong> for REST APIs. Use <strong>Convention Routing</strong> (pattern-based) for regular MVC websites.</div>
+</div>
+
+<!-- 07 Forms & Validation -->
+<div class="section" id="s6">
+  <div class="page-header">
+    <div class="topic-badge">Topic 07</div>
+    <div class="page-title">Forms & Validation</div>
+    <div class="page-subtitle">Collecting and validating user input</div>
+  </div>
+  <p>Forms are how users send data to your server. ASP.NET MVC makes it easy to create forms and automatically validate input.</p>
+  <h3>Creating a Form (View)</h3>
+<pre>@model Product
+@<span class="kw">using</span> (Html.BeginForm(<span class="str">"Create"</span>, <span class="str">"Products"</span>, FormMethod.Post))
+{
+    @Html.LabelFor(m => m.Name)
+    @Html.TextBoxFor(m => m.Name)
+    @Html.ValidationMessageFor(m => m.Name)
+
+    @Html.LabelFor(m => m.Price)
+    @Html.TextBoxFor(m => m.Price)
+    @Html.ValidationMessageFor(m => m.Price)
+
+    <span class="kw">&lt;button type="submit"&gt;</span>Save<span class="kw">&lt;/button&gt;</span>
+}</pre>
+  <h3>Or using Tag Helpers (Modern Way)</h3>
+<pre><span class="kw">&lt;form</span> asp-action=<span class="str">"Create"</span> asp-controller=<span class="str">"Products"</span> method=<span class="str">"post"</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;input</span> asp-for=<span class="str">"Name"</span> <span class="kw">/&gt;</span>
+    <span class="kw">&lt;span</span> asp-validation-for=<span class="str">"Name"</span><span class="kw">&gt;&lt;/span&gt;</span>
+
+    <span class="kw">&lt;input</span> asp-for=<span class="str">"Price"</span> <span class="kw">/&gt;</span>
+    <span class="kw">&lt;span</span> asp-validation-for=<span class="str">"Price"</span><span class="kw">&gt;&lt;/span&gt;</span>
+
+    <span class="kw">&lt;button</span> type=<span class="str">"submit"</span><span class="kw">&gt;</span>Save<span class="kw">&lt;/button&gt;</span>
+<span class="kw">&lt;/form&gt;</span></pre>
+  <h3>Validation in Controller</h3>
+<pre>[<span class="cl">HttpPost</span>]
+<span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Create</span>(<span class="cl">Product</span> product)
+{
+    <span class="kw">if</span> (!ModelState.IsValid)
+    {
+        <span class="cm">// Validation failed — redisplay form with errors</span>
+        <span class="kw">return</span> <span class="fn">View</span>(product);
+    }
+
+    <span class="cm">// All good — save and redirect</span>
+    _db.Products.<span class="fn">Add</span>(product);
+    _db.<span class="fn">SaveChanges</span>();
+    <span class="kw">return</span> <span class="fn">RedirectToAction</span>(<span class="str">"Index"</span>);
+}</pre>
+  <div class="warn">⚠️ <strong>Always validate on server side!</strong> Client-side validation (JavaScript) is just UX convenience. Never trust it alone.</div>
+</div>
+
+<!-- 08 Entity Framework -->
+<div class="section" id="s7">
+  <div class="page-header">
+    <div class="topic-badge">Topic 08</div>
+    <div class="page-title">Entity Framework Core</div>
+    <div class="page-subtitle">Talk to your database using C# objects — no raw SQL needed!</div>
+  </div>
+  <p><strong>Entity Framework Core (EF Core)</strong> is an ORM (Object-Relational Mapper). It lets you work with your database using C# classes instead of writing SQL queries.</p>
+  <div class="steps">
+    <div class="step"><div class="step-content"><h4>1. Install EF Core NuGet packages</h4><p>Install <code>Microsoft.EntityFrameworkCore</code> and the database provider e.g. <code>...SqlServer</code> or <code>...Sqlite</code></p></div></div>
+    <div class="step"><div class="step-content"><h4>2. Create your Model (table)</h4><p>A C# class becomes a database table. Each property = one column.</p></div></div>
+    <div class="step"><div class="step-content"><h4>3. Create DbContext</h4><p>A special class that represents your database session and holds DbSet collections.</p></div></div>
+    <div class="step"><div class="step-content"><h4>4. Run Migrations</h4><p>EF Core generates SQL to create/update the actual database tables.</p></div></div>
+    <div class="step"><div class="step-content"><h4>5. Query the database</h4><p>Use LINQ queries via DbContext to read/write data.</p></div></div>
+  </div>
+  <h3>DbContext Example</h3>
+<pre><span class="kw">public class</span> <span class="cl">AppDbContext</span> : <span class="cl">DbContext</span>
+{
+    <span class="kw">public</span> <span class="fn">AppDbContext</span>(<span class="cl">DbContextOptions</span>&lt;<span class="cl">AppDbContext</span>&gt; options)
+        : <span class="kw">base</span>(options) { }
+
+    <span class="kw">public</span> <span class="cl">DbSet</span>&lt;<span class="cl">Product</span>&gt; Products { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="cl">DbSet</span>&lt;<span class="cl">Category</span>&gt; Categories { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</pre>
+  <h3>CRUD Operations</h3>
+<pre><span class="cm">// READ all products</span>
+<span class="kw">var</span> products = _db.Products.<span class="fn">ToList</span>();
+
+<span class="cm">// READ single by ID</span>
+<span class="kw">var</span> p = _db.Products.<span class="fn">Find</span>(<span class="num">5</span>);
+
+<span class="cm">// CREATE</span>
+_db.Products.<span class="fn">Add</span>(<span class="kw">new</span> Product { Name=<span class="str">"Laptop"</span>, Price=<span class="num">45000</span> });
+_db.<span class="fn">SaveChanges</span>();
+
+<span class="cm">// UPDATE</span>
+<span class="kw">var</span> p = _db.Products.<span class="fn">Find</span>(id);
+p.Price = <span class="num">50000</span>;
+_db.<span class="fn">SaveChanges</span>();
+
+<span class="cm">// DELETE</span>
+_db.Products.<span class="fn">Remove</span>(p);
+_db.<span class="fn">SaveChanges</span>();</pre>
+  <div class="note">📌 Always call <code>SaveChanges()</code> after Add/Update/Delete — it's what actually runs the SQL.</div>
+</div>
+
+<!-- 09 Layouts & Partial Views -->
+<div class="section" id="s8">
+  <div class="page-header">
+    <div class="topic-badge">Topic 09</div>
+    <div class="page-title">Layouts & Partial Views</div>
+    <div class="page-subtitle">Reusing HTML across pages</div>
+  </div>
+  <p>Instead of copy-pasting the same header/footer on every page, <strong>Layouts</strong> and <strong>Partial Views</strong> let you write it once and reuse it.</p>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title"><span class="dot dot-purple"></span>Layout (Master Page)</div>
+      <p style="font-size:13px">The shared wrapper — header, nav, footer. Each page "fills in" the <code>@RenderBody()</code> spot.</p>
+<pre><span class="cm">_Layout.cshtml:</span>
+<span class="kw">&lt;html&gt;</span>
+  <span class="kw">&lt;head&gt;</span>...&lt;/head&gt;
+  <span class="kw">&lt;body&gt;</span>
+    <span class="kw">&lt;nav&gt;</span>navbar...<span class="kw">&lt;/nav&gt;</span>
+    @<span class="fn">RenderBody</span>()   ← page content
+    <span class="kw">&lt;footer&gt;</span>...<span class="kw">&lt;/footer&gt;</span>
+  <span class="kw">&lt;/body&gt;</span>
+<span class="kw">&lt;/html&gt;</span></pre>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot dot-blue"></span>Partial View</div>
+      <p style="font-size:13px">A smaller reusable chunk of HTML — like a product card or a comments section.</p>
+<pre><span class="cm">_ProductCard.cshtml:</span>
+@model Product
+<span class="kw">&lt;div class="card"&gt;</span>
+  <span class="kw">&lt;h3&gt;</span>@Model.Name<span class="kw">&lt;/h3&gt;</span>
+  <span class="kw">&lt;p&gt;</span>₹@Model.Price<span class="kw">&lt;/p&gt;</span>
+<span class="kw">&lt;/div&gt;</span>
+
+<span class="cm">Use in another View:</span>
+@await <span class="fn">Html.PartialAsync</span>(<span class="str">"_ProductCard"</span>, product)</pre>
+    </div>
+  </div>
+  <h3>Using a Layout in a View</h3>
+<pre>@{
+    Layout = <span class="str">"~/Views/Shared/_Layout.cshtml"</span>;
+    ViewBag.Title = <span class="str">"Products"</span>;
+}
+
+<span class="kw">&lt;h1&gt;</span>My Products Page<span class="kw">&lt;/h1&gt;</span>
+<span class="cm">&lt;!-- This content goes inside @RenderBody() --&gt;</span></pre>
+  <div class="tip">✅ <code>_ViewStart.cshtml</code> automatically sets the default layout for all views, so you don't have to repeat it on every page.</div>
+  <h3>Sections (Optional Blocks)</h3>
+<pre><span class="cm">In Layout:</span>
+@<span class="fn">RenderSection</span>(<span class="str">"Scripts"</span>, required: <span class="kw">false</span>)
+
+<span class="cm">In a View (optional override):</span>
+@section Scripts {
+    <span class="kw">&lt;script src="my-page.js"&gt;&lt;/script&gt;</span>
+}</pre>
+</div>
+
+<!-- 10 Authentication -->
+<div class="section" id="s9">
+  <div class="page-header">
+    <div class="topic-badge">Topic 10</div>
+    <div class="page-title">Authentication & Authorization</div>
+    <div class="page-subtitle">Who can log in, and who can access what?</div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title"><span class="dot dot-orange"></span>Authentication</div>
+      <p style="font-size:13px">Verifying <em>WHO</em> the user is.<br>Login / Logout / Register</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot dot-blue"></span>Authorization</div>
+      <p style="font-size:13px">Checking <em>WHAT</em> the user can do.<br>Role-based access control</p>
+    </div>
+  </div>
+  <h3>ASP.NET Core Identity</h3>
+  <p>The built-in system for user management. Provides login, register, password hashing, roles, etc.</p>
+<pre><span class="cm">// Protect a whole controller — must be logged in</span>
+[<span class="cl">Authorize</span>]
+<span class="kw">public class</span> <span class="cl">DashboardController</span> : <span class="cl">Controller</span> { }
+
+<span class="cm">// Protect a single action — Admin role only</span>
+[<span class="cl">Authorize</span>(Roles = <span class="str">"Admin"</span>)]
+<span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">ManageUsers</span>() => <span class="fn">View</span>();
+
+<span class="cm">// Allow anyone (override controller-level [Authorize])</span>
+[<span class="cl">AllowAnonymous</span>]
+<span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Login</span>() => <span class="fn">View</span>();</pre>
+  <h3>Checking Login in Views</h3>
+<pre>@<span class="kw">if</span> (User.Identity.IsAuthenticated)
+{
+    <span class="kw">&lt;span&gt;</span>Hello, @User.Identity.Name!<span class="kw">&lt;/span&gt;</span>
+    <span class="kw">&lt;a</span> asp-action=<span class="str">"Logout"</span><span class="kw">&gt;</span>Logout<span class="kw">&lt;/a&gt;</span>
+}
+<span class="kw">else</span>
+{
+    <span class="kw">&lt;a</span> asp-action=<span class="str">"Login"</span><span class="kw">&gt;</span>Login<span class="kw">&lt;/a&gt;</span>
+}</pre>
+  <div class="note">📌 ASP.NET Core Identity scaffolding can auto-generate all login/register/reset-password pages for you. Run it with Visual Studio scaffolding or CLI.</div>
+</div>
+
+<!-- 11 Web API -->
+<div class="section" id="s10">
+  <div class="page-header">
+    <div class="topic-badge">Topic 11</div>
+    <div class="page-title">Web API Basics</div>
+    <div class="page-subtitle">Building REST APIs with ASP.NET Core</div>
+  </div>
+  <p>A <strong>Web API</strong> returns data (JSON) instead of HTML. Used for mobile apps, single-page apps, or when other systems need your data.</p>
+  <div class="card">
+    <div class="card-title"><span class="dot dot-blue"></span>API Controller vs MVC Controller</div>
+    <table>
+      <tr><th>MVC Controller</th><th>API Controller</th></tr>
+      <tr><td>Returns HTML Views</td><td>Returns JSON/XML data</td></tr>
+      <tr><td>Inherits <code>Controller</code></td><td>Inherits <code>ControllerBase</code></td></tr>
+      <tr><td>Browser-facing</td><td>Used by apps / AJAX</td></tr>
+    </table>
+  </div>
+  <h3>Basic REST API Controller</h3>
+<pre>[<span class="cl">Route</span>(<span class="str">"api/[controller]"</span>)]
+[<span class="cl">ApiController</span>]
+<span class="kw">public class</span> <span class="cl">ProductsController</span> : <span class="cl">ControllerBase</span>
+{
+    <span class="kw">private readonly</span> <span class="cl">AppDbContext</span> _db;
+    <span class="kw">public</span> <span class="fn">ProductsController</span>(<span class="cl">AppDbContext</span> db) => _db = db;
+
+    [<span class="cl">HttpGet</span>]                  <span class="cm">// GET /api/products</span>
+    <span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">GetAll</span>() =>
+        <span class="fn">Ok</span>(_db.Products.<span class="fn">ToList</span>());
+
+    [<span class="cl">HttpGet</span>(<span class="str">"{id}"</span>)]          <span class="cm">// GET /api/products/5</span>
+    <span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Get</span>(<span class="kw">int</span> id)
+    {
+        <span class="kw">var</span> p = _db.Products.<span class="fn">Find</span>(id);
+        <span class="kw">return</span> p == <span class="kw">null</span> ? <span class="fn">NotFound</span>() : <span class="fn">Ok</span>(p);
+    }
+
+    [<span class="cl">HttpPost</span>]                 <span class="cm">// POST /api/products</span>
+    <span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Create</span>(<span class="cl">Product</span> p)
+    {
+        _db.Products.<span class="fn">Add</span>(p);
+        _db.<span class="fn">SaveChanges</span>();
+        <span class="kw">return</span> <span class="fn">CreatedAtAction</span>(<span class="kw">nameof</span>(Get), <span class="kw">new</span> { id = p.Id }, p);
+    }
+
+    [<span class="cl">HttpDelete</span>(<span class="str">"{id}"</span>)]      <span class="cm">// DELETE /api/products/5</span>
+    <span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Delete</span>(<span class="kw">int</span> id)
+    {
+        <span class="kw">var</span> p = _db.Products.<span class="fn">Find</span>(id);
+        <span class="kw">if</span> (p == <span class="kw">null</span>) <span class="kw">return</span> <span class="fn">NotFound</span>();
+        _db.Products.<span class="fn">Remove</span>(p);
+        _db.<span class="fn">SaveChanges</span>();
+        <span class="kw">return</span> <span class="fn">NoContent</span>();
+    }
+}</pre>
+  <div class="tip">✅ Use <strong>Swagger / Swashbuckle</strong> to auto-generate interactive API docs. Add <code>builder.Services.AddSwaggerGen()</code> in Program.cs.</div>
+</div>
+
+<!-- 12 Middleware -->
+<div class="section" id="s11">
+  <div class="page-header">
+    <div class="topic-badge">Topic 12</div>
+    <div class="page-title">Middleware</div>
+    <div class="page-subtitle">The pipeline that processes every HTTP request</div>
+  </div>
+  <p>Middleware are components that sit in the request pipeline. <strong>Every request passes through each middleware in order.</strong> Think of it as a filter chain.</p>
+  <div class="flow">
+    <div class="flow-box accent">Request</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">Logging</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">Auth Check</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">Routing</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box green">Controller</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box accent">Response</div>
+  </div>
+  <h3>Common Built-in Middleware</h3>
+<pre><span class="kw">var</span> app = builder.<span class="fn">Build</span>();
+
+app.<span class="fn">UseExceptionHandler</span>(<span class="str">"/Home/Error"</span>);  <span class="cm">// Error handling</span>
+app.<span class="fn">UseHsts</span>();                            <span class="cm">// HTTPS security header</span>
+app.<span class="fn">UseHttpsRedirection</span>();               <span class="cm">// Force HTTPS</span>
+app.<span class="fn">UseStaticFiles</span>();                    <span class="cm">// Serve wwwroot files</span>
+app.<span class="fn">UseRouting</span>();                         <span class="cm">// Enable routing</span>
+app.<span class="fn">UseAuthentication</span>();                 <span class="cm">// Who are you?</span>
+app.<span class="fn">UseAuthorization</span>();                  <span class="cm">// What can you do?</span>
+app.<span class="fn">MapControllerRoute</span>(...);              <span class="cm">// Map routes</span></pre>
+  <h3>Custom Middleware</h3>
+<pre><span class="kw">public class</span> <span class="cl">LoggingMiddleware</span>
+{
+    <span class="kw">private readonly</span> <span class="cl">RequestDelegate</span> _next;
+    <span class="kw">public</span> <span class="fn">LoggingMiddleware</span>(<span class="cl">RequestDelegate</span> next) => _next = next;
+
+    <span class="kw">public async</span> <span class="cl">Task</span> <span class="fn">InvokeAsync</span>(<span class="cl">HttpContext</span> ctx)
+    {
+        Console.<span class="fn">WriteLine</span>(<span class="str">$"Request: {ctx.Request.Path}"</span>);
+        <span class="kw">await</span> _next(ctx);   <span class="cm">// call next middleware</span>
+        Console.<span class="fn">WriteLine</span>(<span class="str">$"Response: {ctx.Response.StatusCode}"</span>);
+    }
+}
+
+<span class="cm">// Register in Program.cs:</span>
+app.<span class="fn">UseMiddleware</span>&lt;<span class="cl">LoggingMiddleware</span>&gt;();</pre>
+  <div class="warn">⚠️ <strong>Order matters!</strong> Middleware runs in the exact order you register it. Authentication must come before Authorization, and Routing before Controllers.</div>
+  <div class="card" style="margin-top:28px">
+    <div class="card-title"><span class="dot dot-green"></span>More topics are in the sidebar 👉</div>
+    <p style="font-size:13px">Dependency Injection, SignalR, Repository Pattern, CQRS, Unit Testing, Blazor, gRPC, Docker, and Azure — all covered!</p>
+  </div>
+</div>
+
+<!-- 13 Dependency Injection -->
+<div class="section" id="s12">
+  <div class="page-header">
+    <div class="topic-badge">Topic 13</div>
+    <div class="page-title">Dependency Injection (DI)</div>
+    <div class="page-subtitle">Supply a class with the things it needs — instead of letting it create them itself</div>
+  </div>
+  <p>DI is a design pattern where a class does not create its own <strong>dependencies</strong> — they are provided from the outside. ASP.NET Core has DI built in out of the box.</p>
+  <div class="card">
+    <div class="card-title"><span class="dot dot-blue"></span>Simple Analogy 🔌</div>
+    <p style="font-size:13.5px">Think of a phone charger. You don't build the charger yourself — you plug into a socket and electricity is provided. DI works the same way: whatever a class needs is <strong>injected from outside</strong>, not created internally.</p>
+  </div>
+  <h3>Without DI (Bad Practice)</h3>
+<pre><span class="kw">public class</span> <span class="cl">OrderController</span>
+{
+    <span class="kw">private</span> <span class="cl">EmailService</span> _email = <span class="kw">new</span> <span class="cl">EmailService</span>(); <span class="cm">// tightly coupled!</span>
+    <span class="kw">private</span> <span class="cl">DbContext</span> _db = <span class="kw">new</span> <span class="cl">DbContext</span>();           <span class="cm">// hard to test!</span>
+}</pre>
+  <h3>With DI (Good Practice)</h3>
+<pre><span class="kw">public class</span> <span class="cl">OrderController</span> : <span class="cl">Controller</span>
+{
+    <span class="kw">private readonly</span> <span class="cl">IEmailService</span> _email;
+    <span class="kw">private readonly</span> <span class="cl">AppDbContext</span>  _db;
+
+    <span class="cm">// ASP.NET Core automatically provides these objects</span>
+    <span class="kw">public</span> <span class="fn">OrderController</span>(<span class="cl">IEmailService</span> email, <span class="cl">AppDbContext</span> db)
+    {
+        _email = email;
+        _db    = db;
+    }
+}</pre>
+  <h3>Register Services in Program.cs</h3>
+<pre><span class="cm">// Transient  — new object every time it is requested</span>
+builder.Services.<span class="fn">AddTransient</span>&lt;<span class="cl">IEmailService</span>, <span class="cl">EmailService</span>&gt;();
+
+<span class="cm">// Scoped    — one object per HTTP request</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="cl">IOrderService</span>, <span class="cl">OrderService</span>&gt;();
+
+<span class="cm">// Singleton — one object for the entire app lifetime</span>
+builder.Services.<span class="fn">AddSingleton</span>&lt;<span class="cl">ICacheService</span>, <span class="cl">CacheService</span>&gt;();</pre>
+  <table>
+    <tr><th>Lifetime</th><th>When is a new object created?</th><th>Use case</th></tr>
+    <tr><td><code>Transient</code></td><td>Every single time it is requested</td><td>Stateless services (email, utilities)</td></tr>
+    <tr><td><code>Scoped</code></td><td>Once per HTTP request</td><td>DbContext, business services</td></tr>
+    <tr><td><code>Singleton</code></td><td>Once when the app starts</td><td>Config, cache, logging</td></tr>
+  </table>
+  <div class="tip">✅ <strong>Rule:</strong> Always register DbContext with <code>AddScoped</code>. Using a Singleton DbContext can cause data leaks across requests!</div>
+</div>
+
+<!-- 14 SignalR -->
+<div class="section" id="s13">
+  <div class="page-header">
+    <div class="topic-badge">Topic 14</div>
+    <div class="page-title">SignalR – Real-time Communication</div>
+    <div class="page-subtitle">Push live updates from the server to the browser — no page refresh needed!</div>
+  </div>
+  <p>SignalR is a library that enables <strong>real-time, two-way communication</strong> between the server and the browser. Chat apps, live notifications, live dashboards — all built with SignalR.</p>
+  <div class="card">
+    <div class="card-title"><span class="dot dot-orange"></span>Normal HTTP vs SignalR</div>
+    <table>
+      <tr><th>Normal HTTP</th><th>SignalR</th></tr>
+      <tr><td>Browser asks, server replies — connection closes</td><td>Connection stays open</td></tr>
+      <tr><td>Server cannot push updates on its own</td><td>Server can send a message at any time</td></tr>
+      <tr><td>Page reload or polling required for updates</td><td>Instant, live updates</td></tr>
+      <tr><td>You reload the page to see new messages</td><td>Messages appear automatically</td></tr>
+    </table>
+  </div>
+  <h3>Step 1: Create a Hub (Server Side)</h3>
+<pre><span class="kw">using</span> Microsoft.AspNetCore.SignalR;
+
+<span class="kw">public class</span> <span class="cl">ChatHub</span> : <span class="cl">Hub</span>
+{
+    <span class="cm">// Client calls this → server broadcasts to all clients</span>
+    <span class="kw">public async</span> <span class="cl">Task</span> <span class="fn">SendMessage</span>(<span class="kw">string</span> user, <span class="kw">string</span> message)
+    {
+        <span class="cm">// Broadcast to every connected client</span>
+        <span class="kw">await</span> Clients.All.<span class="fn">SendAsync</span>(<span class="str">"ReceiveMessage"</span>, user, message);
+    }
+}</pre>
+  <h3>Step 2: Register in Program.cs</h3>
+<pre>builder.Services.<span class="fn">AddSignalR</span>();
+
+app.<span class="fn">MapHub</span>&lt;<span class="cl">ChatHub</span>&gt;(<span class="str">"/chatHub"</span>); <span class="cm">// URL endpoint</span></pre>
+  <h3>Step 3: Connect from Browser (JavaScript)</h3>
+<pre><span class="cm">// Install: @microsoft/signalr (npm) or use CDN</span>
+<span class="kw">const</span> connection = <span class="kw">new</span> signalR.<span class="fn">HubConnectionBuilder</span>()
+    .<span class="fn">withUrl</span>(<span class="str">"/chatHub"</span>)
+    .<span class="fn">build</span>();
+
+<span class="cm">// Listen for messages from the server</span>
+connection.<span class="fn">on</span>(<span class="str">"ReceiveMessage"</span>, (user, msg) => {
+    console.<span class="fn">log</span>(`${user}: ${msg}`);
+});
+
+<span class="cm">// Start the connection</span>
+<span class="kw">await</span> connection.<span class="fn">start</span>();
+
+<span class="cm">// Send a message to the server</span>
+<span class="kw">await</span> connection.<span class="fn">invoke</span>(<span class="str">"SendMessage"</span>, <span class="str">"Alice"</span>, <span class="str">"Hello!"</span>);</pre>
+  <div class="note">📌 SignalR uses WebSockets internally. If the browser does not support WebSockets it automatically falls back to Server-Sent Events or Long Polling.</div>
+</div>
+
+<!-- 15 Repository Pattern -->
+<div class="section" id="s14">
+  <div class="page-header">
+    <div class="topic-badge">Topic 15</div>
+    <div class="page-title">Repository Pattern</div>
+    <div class="page-subtitle">Centralize your database code — keep it out of the Controller</div>
+  </div>
+  <p>The Repository Pattern is a design pattern where <strong>all database operations (CRUD) live in a separate layer</strong>. The Controller never touches DbContext directly — it goes through the Repository.</p>
+  <div class="card">
+    <div class="card-title"><span class="dot dot-purple"></span>Without vs With Repository</div>
+    <div class="grid2">
+      <div>
+        <p style="font-size:12px;color:var(--accent3)">❌ Without (messy)</p>
+        <pre style="font-size:12px">// Scattered all over controllers:
+_db.Products.ToList()
+_db.Products.Find(id)
+_db.Add(p)
+_db.SaveChanges()
+...repeated everywhere</pre>
+      </div>
+      <div>
+        <p style="font-size:12px;color:var(--accent2)">✅ With Repository</p>
+        <pre style="font-size:12px">// Controller only calls:
+_repo.GetAll()
+_repo.GetById(id)
+_repo.Add(product)
+_repo.Save()
+...clean &amp; testable</pre>
+      </div>
+    </div>
+  </div>
+  <h3>Step 1: Define the Interface</h3>
+<pre><span class="kw">public interface</span> <span class="cl">IProductRepository</span>
+{
+    <span class="cl">IEnumerable</span>&lt;<span class="cl">Product</span>&gt; <span class="fn">GetAll</span>();
+    <span class="cl">Product</span>               <span class="fn">GetById</span>(<span class="kw">int</span> id);
+    <span class="kw">void</span>                  <span class="fn">Add</span>(<span class="cl">Product</span> p);
+    <span class="kw">void</span>                  <span class="fn">Update</span>(<span class="cl">Product</span> p);
+    <span class="kw">void</span>                  <span class="fn">Delete</span>(<span class="kw">int</span> id);
+    <span class="kw">void</span>                  <span class="fn">Save</span>();
+}</pre>
+  <h3>Step 2: Write the Implementation</h3>
+<pre><span class="kw">public class</span> <span class="cl">ProductRepository</span> : <span class="cl">IProductRepository</span>
+{
+    <span class="kw">private readonly</span> <span class="cl">AppDbContext</span> _db;
+    <span class="kw">public</span> <span class="fn">ProductRepository</span>(<span class="cl">AppDbContext</span> db) => _db = db;
+
+    <span class="kw">public</span> <span class="cl">IEnumerable</span>&lt;<span class="cl">Product</span>&gt; <span class="fn">GetAll</span>() =>
+        _db.Products.<span class="fn">ToList</span>();
+
+    <span class="kw">public</span> <span class="cl">Product</span> <span class="fn">GetById</span>(<span class="kw">int</span> id) =>
+        _db.Products.<span class="fn">Find</span>(id);
+
+    <span class="kw">public void</span> <span class="fn">Add</span>(<span class="cl">Product</span> p) => _db.Products.<span class="fn">Add</span>(p);
+    <span class="kw">public void</span> <span class="fn">Update</span>(<span class="cl">Product</span> p) => _db.Products.<span class="fn">Update</span>(p);
+    <span class="kw">public void</span> <span class="fn">Delete</span>(<span class="kw">int</span> id) {
+        <span class="kw">var</span> p = _db.Products.<span class="fn">Find</span>(id);
+        <span class="kw">if</span> (p != <span class="kw">null</span>) _db.Products.<span class="fn">Remove</span>(p);
+    }
+    <span class="kw">public void</span> <span class="fn">Save</span>() => _db.<span class="fn">SaveChanges</span>();
+}</pre>
+  <h3>Step 3: Register &amp; Use</h3>
+<pre><span class="cm">// Program.cs — register with DI</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="cl">IProductRepository</span>, <span class="cl">ProductRepository</span>&gt;();
+
+<span class="cm">// Inject into the controller</span>
+<span class="kw">public class</span> <span class="cl">ProductController</span> : <span class="cl">Controller</span>
+{
+    <span class="kw">private readonly</span> <span class="cl">IProductRepository</span> _repo;
+    <span class="kw">public</span> <span class="fn">ProductController</span>(<span class="cl">IProductRepository</span> repo) => _repo = repo;
+
+    <span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Index</span>() =>
+        <span class="fn">View</span>(_repo.<span class="fn">GetAll</span>());
+}</pre>
+  <div class="tip">✅ Combine the Repository Pattern with the <strong>Unit of Work Pattern</strong> to manage multiple repositories inside a single database transaction.</div>
+</div>
+
+<!-- 16 CQRS -->
+<div class="section" id="s15">
+  <div class="page-header">
+    <div class="topic-badge">Topic 16</div>
+    <div class="page-title">CQRS Pattern</div>
+    <div class="page-subtitle">Separate your Read operations from your Write operations</div>
+  </div>
+  <p><strong>CQRS = Command Query Responsibility Segregation.</strong> The idea is simple: the code that <em>reads</em> data (Query) and the code that <em>writes/changes</em> data (Command) live in completely separate places.</p>
+  <div class="card">
+    <div class="card-title"><span class="dot dot-blue"></span>Simple Analogy 📚</div>
+    <p style="font-size:13.5px">Think of a library with a <strong>reading room</strong> and a separate <strong>checkout counter</strong>. Reading and issuing books are two different responsibilities handled by two different areas. CQRS applies the same idea to your codebase.</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title"><span class="dot dot-green"></span>Query (Read)</div>
+      <ul>
+        <li>Only fetches data — never changes it</li>
+        <li>Optimized for fast reads</li>
+        <li>No side effects</li>
+        <li>Example: <code>GetProductsQuery</code></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot dot-orange"></span>Command (Write)</div>
+      <ul>
+        <li>Creates, updates, or deletes data</li>
+        <li>Return value is optional</li>
+        <li>Runs business logic</li>
+        <li>Example: <code>CreateProductCommand</code></li>
+      </ul>
+    </div>
+  </div>
+  <h3>CQRS with MediatR Library</h3>
+  <p>MediatR is the most popular library for implementing CQRS in .NET. It acts as an in-process message bus.</p>
+<pre><span class="cm">// 1. Define the Query</span>
+<span class="kw">public record</span> <span class="cl">GetProductsQuery</span> : <span class="cl">IRequest</span>&lt;<span class="cl">List</span>&lt;<span class="cl">Product</span>&gt;&gt;;
+
+<span class="cm">// 2. Write the Handler</span>
+<span class="kw">public class</span> <span class="cl">GetProductsHandler</span>
+    : <span class="cl">IRequestHandler</span>&lt;<span class="cl">GetProductsQuery</span>, <span class="cl">List</span>&lt;<span class="cl">Product</span>&gt;&gt;
+{
+    <span class="kw">private readonly</span> <span class="cl">AppDbContext</span> _db;
+    <span class="kw">public</span> <span class="fn">GetProductsHandler</span>(<span class="cl">AppDbContext</span> db) => _db = db;
+
+    <span class="kw">public async</span> <span class="cl">Task</span>&lt;<span class="cl">List</span>&lt;<span class="cl">Product</span>&gt;&gt; <span class="fn">Handle</span>(
+        <span class="cl">GetProductsQuery</span> request, <span class="cl">CancellationToken</span> ct)
+    {
+        <span class="kw">return await</span> _db.Products.<span class="fn">ToListAsync</span>(ct);
+    }
+}
+
+<span class="cm">// 3. Use it in the Controller</span>
+<span class="kw">public async</span> <span class="cl">Task</span>&lt;<span class="cl">IActionResult</span>&gt; <span class="fn">Index</span>()
+{
+    <span class="kw">var</span> products = <span class="kw">await</span> _mediator.<span class="fn">Send</span>(<span class="kw">new</span> <span class="cl">GetProductsQuery</span>());
+    <span class="kw">return</span> <span class="fn">View</span>(products);
+}</pre>
+  <div class="note">📌 CQRS shines in large applications where read and write workloads need to scale independently. For smaller apps the Repository Pattern alone is usually sufficient.</div>
+</div>
+
+<!-- 17 Unit Testing -->
+<div class="section" id="s16">
+  <div class="page-header">
+    <div class="topic-badge">Topic 17</div>
+    <div class="page-title">Unit Testing</div>
+    <div class="page-subtitle">Automatically verify your code — stop checking everything manually</div>
+  </div>
+  <p>Unit Testing means automatically testing small, isolated pieces (units) of your code. Write the tests once, then run them after every code change — you instantly know if something broke.</p>
+  <div class="card">
+    <div class="card-title"><span class="dot dot-green"></span>Why Write Tests? 🤔</div>
+    <ul>
+      <li>Catch bugs early — before they reach production</li>
+      <li>Makes refactoring safe and confident</li>
+      <li>Tests serve as living documentation</li>
+      <li>Increases team confidence when changing code</li>
+    </ul>
+  </div>
+  <h3>Popular Testing Libraries</h3>
+  <table>
+    <tr><th>Library</th><th>Purpose</th></tr>
+    <tr><td><code>xUnit</code></td><td>Test framework (most popular in .NET)</td></tr>
+    <tr><td><code>NUnit</code></td><td>Alternative test framework</td></tr>
+    <tr><td><code>Moq</code></td><td>Create fake (mock) objects for dependencies</td></tr>
+    <tr><td><code>FluentAssertions</code></td><td>Write readable, expressive assertions</td></tr>
+  </table>
+  <h3>Basic Unit Test (xUnit)</h3>
+<pre><span class="kw">using</span> Xunit;
+
+<span class="kw">public class</span> <span class="cl">CalculatorTests</span>
+{
+    [<span class="cl">Fact</span>]  <span class="cm">// ← marks this method as a test</span>
+    <span class="kw">public void</span> <span class="fn">Add_TwoNumbers_ReturnsSum</span>()
+    {
+        <span class="cm">// Arrange — set up the objects you need</span>
+        <span class="kw">var</span> calc = <span class="kw">new</span> <span class="cl">Calculator</span>();
+
+        <span class="cm">// Act — run the code you are testing</span>
+        <span class="kw">var</span> result = calc.<span class="fn">Add</span>(<span class="num">3</span>, <span class="num">5</span>);
+
+        <span class="cm">// Assert — verify the result is correct</span>
+        Assert.<span class="fn">Equal</span>(<span class="num">8</span>, result);
+    }
+}</pre>
+  <h3>Controller Test with Moq</h3>
+<pre><span class="kw">public class</span> <span class="cl">ProductControllerTests</span>
+{
+    [<span class="cl">Fact</span>]
+    <span class="kw">public void</span> <span class="fn">Index_ReturnsViewWithProducts</span>()
+    {
+        <span class="cm">// Arrange — create a fake repository</span>
+        <span class="kw">var</span> mockRepo = <span class="kw">new</span> <span class="cl">Mock</span>&lt;<span class="cl">IProductRepository</span>&gt;();
+        mockRepo.<span class="fn">Setup</span>(r => r.<span class="fn">GetAll</span>())
+                .<span class="fn">Returns</span>(<span class="kw">new</span> List&lt;Product&gt;
+                {
+                    <span class="kw">new</span> <span class="cl">Product</span> { Name = <span class="str">"Pen"</span>, Price = <span class="num">10</span> }
+                });
+
+        <span class="kw">var</span> controller = <span class="kw">new</span> <span class="cl">ProductController</span>(mockRepo.Object);
+
+        <span class="cm">// Act</span>
+        <span class="kw">var</span> result = controller.<span class="fn">Index</span>() <span class="kw">as</span> <span class="cl">ViewResult</span>;
+
+        <span class="cm">// Assert</span>
+        Assert.<span class="fn">NotNull</span>(result);
+        Assert.<span class="fn">IsType</span>&lt;<span class="cl">List</span>&lt;<span class="cl">Product</span>&gt;&gt;(result.Model);
+    }
+}</pre>
+  <div class="tip">✅ Always follow the <strong>AAA Pattern</strong>: <strong>A</strong>rrange (set up), <strong>A</strong>ct (execute), <strong>A</strong>ssert (verify). Every single test should have exactly these three steps.</div>
+</div>
+
+<!-- 18 Blazor -->
+<div class="section" id="s17">
+  <div class="page-header">
+    <div class="topic-badge">Topic 18</div>
+    <div class="page-title">Blazor</div>
+    <div class="page-subtitle">Build interactive web UIs with C# instead of JavaScript</div>
+  </div>
+  <p><strong>Blazor</strong> is Microsoft's framework that lets you build <strong>browser-side UI using C#</strong> — no JavaScript required! .NET code runs either directly in the browser or on the server.</p>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title"><span class="dot dot-blue"></span>Blazor Server</div>
+      <ul>
+        <li>C# code runs on the server</li>
+        <li>UI updates are pushed via SignalR</li>
+        <li>Fast initial page load</li>
+        <li>Requires a live internet connection</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot dot-purple"></span>Blazor WebAssembly</div>
+      <ul>
+        <li>C# code runs inside the browser</li>
+        <li>Uses WebAssembly (WASM)</li>
+        <li>Can work offline after first load</li>
+        <li>First load is slightly slower</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Blazor Component Example (.razor file)</h3>
+<pre><span class="cm">&lt;!-- Counter.razor --&gt;</span>
+<span class="kw">&lt;h3&gt;</span>Counter<span class="kw">&lt;/h3&gt;</span>
+<span class="kw">&lt;p&gt;</span>Count: @count<span class="kw">&lt;/p&gt;</span>
+<span class="kw">&lt;button</span> @onclick=<span class="str">"Increment"</span><span class="kw">&gt;</span>Click me!<span class="kw">&lt;/button&gt;</span>
+
+@code {
+    <span class="kw">private int</span> count = <span class="num">0</span>;
+
+    <span class="kw">private void</span> <span class="fn">Increment</span>()
+    {
+        count++;  <span class="cm">// UI automatically re-renders!</span>
+    }
+}</pre>
+  <h3>Data Binding in Blazor</h3>
+<pre><span class="cm">&lt;!-- Two-way binding: change the input → variable updates --&gt;</span>
+<span class="kw">&lt;input</span> @bind=<span class="str">"userName"</span> <span class="kw">/&gt;</span>
+<span class="kw">&lt;p&gt;</span>Hello, @userName!<span class="kw">&lt;/p&gt;</span>
+
+@code {
+    <span class="kw">private string</span> userName = <span class="str">""</span>;
+}</pre>
+  <h3>Blazor vs MVC vs Razor Pages</h3>
+  <table>
+    <tr><th>Framework</th><th>Best for</th></tr>
+    <tr><td><strong>MVC</strong></td><td>Traditional multi-page server-rendered websites</td></tr>
+    <tr><td><strong>Razor Pages</strong></td><td>Simple page-focused apps with less boilerplate</td></tr>
+    <tr><td><strong>Blazor Server</strong></td><td>Interactive apps with fast development cycle</td></tr>
+    <tr><td><strong>Blazor WASM</strong></td><td>Single-page apps (SPA) — React/Angular alternative in C#</td></tr>
+  </table>
+  <div class="note">📌 Blazor uses <code>.razor</code> files — HTML and C# in the same file. Think of it like React's JSX, but written entirely in C#.</div>
+</div>
+
+<!-- 19 gRPC -->
+<div class="section" id="s18">
+  <div class="page-header">
+    <div class="topic-badge">Topic 19</div>
+    <div class="page-title">gRPC</div>
+    <div class="page-subtitle">High-speed communication between services — faster than REST!</div>
+  </div>
+  <p><strong>gRPC</strong> (Google Remote Procedure Call) is a high-performance framework for communication between services. It can be <strong>5–10x faster</strong> than a REST API.</p>
+  <div class="card">
+    <div class="card-title"><span class="dot dot-orange"></span>REST vs gRPC</div>
+    <table>
+      <tr><th>Feature</th><th>REST API</th><th>gRPC</th></tr>
+      <tr><td>Data format</td><td>JSON (text)</td><td>Protobuf (binary — much smaller &amp; faster)</td></tr>
+      <tr><td>Speed</td><td>Good</td><td>Very fast</td></tr>
+      <tr><td>Browser support</td><td>Full support</td><td>Limited (use gRPC-Web for browsers)</td></tr>
+      <tr><td>Best for</td><td>Public APIs, browser clients</td><td>Microservices, backend-to-backend</td></tr>
+    </table>
+  </div>
+  <h3>Step 1: Define the contract (.proto file)</h3>
+<pre><span class="cm">// greet.proto</span>
+syntax = <span class="str">"proto3"</span>;
+
+service <span class="cl">Greeter</span> {
+    rpc <span class="fn">SayHello</span> (<span class="cl">HelloRequest</span>) returns (<span class="cl">HelloReply</span>);
+}
+
+message <span class="cl">HelloRequest</span> {
+    string name = <span class="num">1</span>;
+}
+
+message <span class="cl">HelloReply</span> {
+    string message = <span class="num">1</span>;
+}</pre>
+  <h3>Step 2: Implement the Service (C#)</h3>
+<pre><span class="kw">public class</span> <span class="cl">GreeterService</span> : <span class="cl">Greeter.GreeterBase</span>
+{
+    <span class="kw">public override</span> <span class="cl">Task</span>&lt;<span class="cl">HelloReply</span>&gt; <span class="fn">SayHello</span>(
+        <span class="cl">HelloRequest</span> request, <span class="cl">ServerCallContext</span> context)
+    {
+        <span class="kw">return</span> Task.<span class="fn">FromResult</span>(<span class="kw">new</span> <span class="cl">HelloReply</span>
+        {
+            Message = <span class="str">$"Hello {request.Name}!"</span>
+        });
+    }
+}</pre>
+  <h3>Step 3: Register in Program.cs</h3>
+<pre>builder.Services.<span class="fn">AddGrpc</span>();
+app.<span class="fn">MapGrpcService</span>&lt;<span class="cl">GreeterService</span>&gt;();</pre>
+  <div class="tip">✅ Use gRPC when building <strong>microservices</strong> that communicate heavily with each other. For public browser-facing APIs, REST is still the better choice.</div>
+</div>
+
+<!-- 20 Docker -->
+<div class="section" id="s19">
+  <div class="page-header">
+    <div class="topic-badge">Topic 20</div>
+    <div class="page-title">Docker + .NET</div>
+    <div class="page-subtitle">Package your app into a container — run it anywhere</div>
+  </div>
+  <p><strong>Docker</strong> packages your app into a <strong>container</strong> that includes the app plus all its dependencies. It eliminates the classic "it works on my machine" problem forever.</p>
+  <div class="card">
+    <div class="card-title"><span class="dot dot-blue"></span>Docker Analogy 📦</div>
+    <p style="font-size:13.5px">Think of a shipping container. Whatever is packed inside stays safe and identical — whether it is on a ship, a truck, or in a warehouse. Docker containers work the same way: <strong>any machine, same behavior.</strong></p>
+  </div>
+  <h3>Dockerfile (for .NET App)</h3>
+<pre><span class="cm"># Stage 1: Build the application</span>
+FROM mcr.microsoft.com/dotnet/sdk:<span class="num">8.0</span> AS build
+WORKDIR /app
+COPY . .
+RUN dotnet publish -c Release -o /publish
+
+<span class="cm"># Stage 2: Use a smaller runtime-only image</span>
+FROM mcr.microsoft.com/dotnet/aspnet:<span class="num">8.0</span>
+WORKDIR /app
+COPY --from=build /publish .
+EXPOSE <span class="num">8080</span>
+ENTRYPOINT [<span class="str">"dotnet"</span>, <span class="str">"MyApp.dll"</span>]</pre>
+  <h3>Common Docker Commands</h3>
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>docker build -t myapp .</code></td><td>Build an image from the current folder</td></tr>
+    <tr><td><code>docker run -p 8080:8080 myapp</code></td><td>Start a container from the image</td></tr>
+    <tr><td><code>docker ps</code></td><td>List all running containers</td></tr>
+    <tr><td><code>docker stop &lt;id&gt;</code></td><td>Stop a running container</td></tr>
+    <tr><td><code>docker-compose up</code></td><td>Start multiple containers at once</td></tr>
+  </table>
+  <h3>docker-compose.yml (App + Database together)</h3>
+<pre>version: <span class="str">'3.8'</span>
+services:
+  web:
+    build: .
+    ports:
+      - <span class="str">"8080:8080"</span>
+    environment:
+      - ConnectionStrings__Default=Server=db;...
+    depends_on:
+      - db
+
+  db:
+    image: mcr.microsoft.com/mssql/server:<span class="num">2022</span>-latest
+    environment:
+      SA_PASSWORD: <span class="str">"YourPass123!"</span>
+      ACCEPT_EULA: <span class="str">"Y"</span></pre>
+  <div class="note">📌 In Visual Studio, right-click the project → Add → Docker Support and a Dockerfile is generated for you automatically!</div>
+</div>
+
+<!-- 21 Azure -->
+<div class="section" id="s20">
+  <div class="page-header">
+    <div class="topic-badge">Topic 21</div>
+    <div class="page-title">Azure Deployment</div>
+    <div class="page-subtitle">Take your .NET app live on the internet with Microsoft Azure</div>
+  </div>
+  <p><strong>Azure</strong> is Microsoft's cloud platform. Deploying .NET apps on Azure is straightforward because both are Microsoft products and the tooling integration is excellent.</p>
+  <div class="card">
+    <div class="card-title"><span class="dot dot-blue"></span>Azure Services .NET Developers Use</div>
+    <table>
+      <tr><th>Service</th><th>What it does</th></tr>
+      <tr><td><strong>Azure App Service</strong></td><td>Managed hosting for web apps</td></tr>
+      <tr><td><strong>Azure SQL Database</strong></td><td>SQL Server in the cloud</td></tr>
+      <tr><td><strong>Azure Blob Storage</strong></td><td>Store files, images, and documents</td></tr>
+      <tr><td><strong>Azure Key Vault</strong></td><td>Securely store passwords and secrets</td></tr>
+      <tr><td><strong>Azure Container Apps</strong></td><td>Run Docker containers at scale</td></tr>
+      <tr><td><strong>Azure DevOps</strong></td><td>CI/CD pipelines for automated deployments</td></tr>
+    </table>
+  </div>
+  <h3>3 Ways to Deploy</h3>
+  <div class="steps">
+    <div class="step"><div class="step-content"><h4>Directly from Visual Studio</h4><p>Right-click the project → Publish → Azure App Service → Create New → Publish. Deployed in a few clicks.</p></div></div>
+    <div class="step"><div class="step-content"><h4>Azure CLI (command line)</h4><p><code>az webapp up --name myapp --resource-group myRG --runtime "DOTNET:8"</code> — one command and you are live.</p></div></div>
+    <div class="step"><div class="step-content"><h4>GitHub Actions (CI/CD)</h4><p>Every push to GitHub automatically builds and deploys the app. Set it up via Deployment Center inside Azure App Service.</p></div></div>
+  </div>
+  <h3>Store Secrets Safely in Azure</h3>
+<pre><span class="cm">// Keep only a placeholder in appsettings.json:</span>
+{
+  <span class="str">"ConnectionStrings"</span>: {
+    <span class="str">"Default"</span>: <span class="str">"...set in Azure..."</span>
+  }
+}
+
+<span class="cm">// Set the real value in Azure App Service → Configuration</span>
+<span class="cm">// Or use Azure Key Vault for sensitive secrets</span></pre>
+  <h3>GitHub Actions CI/CD (.yml)</h3>
+<pre>name: Deploy to Azure
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: <span class="str">'8.0'</span>
+
+    - name: Build
+      run: dotnet publish -c Release -o ./publish
+
+    - name: Deploy to Azure Web App
+      uses: azure/webapps-deploy@v2
+      with:
+        app-name: <span class="str">'my-dotnet-app'</span>
+        publish-profile: ${{ secrets.AZURE_PUBLISH_PROFILE }}
+        package: ./publish</pre>
+  <div class="tip">✅ Azure has a <strong>Free Tier</strong> — perfect for learning and small projects, completely free to start. Use <code>az webapp create --sku F1</code> to create a free plan.</div>
+  <div class="card" style="margin-top:28px">
+    <div class="card-title"><span class="dot dot-green"></span>Congratulations! 🎉 You have completed the full .NET MVC roadmap!</div>
+    <p style="font-size:13.5px">You are now a full-stack .NET developer. All these topics together form the foundation of a production-ready application:</p>
+    <div class="flow" style="flex-wrap:wrap;gap:8px;margin-top:12px">
+      <div class="flow-box accent" style="font-size:12px">MVC Core</div>
+      <div class="flow-arrow">+</div>
+      <div class="flow-box green" style="font-size:12px">EF Core</div>
+      <div class="flow-arrow">+</div>
+      <div class="flow-box orange" style="font-size:12px">Repository</div>
+      <div class="flow-arrow">+</div>
+      <div class="flow-box" style="border-color:#c084fc;color:#c084fc;font-size:12px">DI</div>
+      <div class="flow-arrow">+</div>
+      <div class="flow-box accent" style="font-size:12px">Auth</div>
+      <div class="flow-arrow">+</div>
+      <div class="flow-box green" style="font-size:12px">Testing</div>
+      <div class="flow-arrow">+</div>
+      <div class="flow-box orange" style="font-size:12px">Docker</div>
+      <div class="flow-arrow">+</div>
+      <div class="flow-box" style="border-color:#c084fc;color:#c084fc;font-size:12px">Azure</div>
+    </div>
+  </div>
+</div>
+
+<!-- 22 Full CRUD App -->
+<div class="section" id="s21">
+  <div class="page-header">
+    <div class="topic-badge">Topic 22</div>
+    <div class="page-title">Full CRUD Operation</div>
+    <div class="page-subtitle">Create, Read, Update, Delete — a complete working example from Model to View</div>
+  </div>
+  <p>CRUD stands for <strong>Create, Read, Update, Delete</strong> — the four basic operations every database-driven app needs. This topic walks through a complete, real-world <strong>Product</strong> example covering every layer: Model → DbContext → Controller → Views.</p>
+
+  <div class="flow">
+    <div class="flow-box green">Model</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box accent">DbContext</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box orange">Controller</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box" style="border-color:#c084fc;color:#c084fc">Views (4)</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box green">Browser</div>
+  </div>
+
+  <!-- STEP 1: Model -->
+  <h3>Step 1 — The Model (Product.cs)</h3>
+  <p>The model is the data blueprint. Every property maps to a column in the database table.</p>
+<pre><span class="cm">// Models/Product.cs</span>
+<span class="kw">using</span> System.ComponentModel.DataAnnotations;
+
+<span class="kw">public class</span> <span class="cl">Product</span>
+{
+    <span class="kw">public int</span>     Id       { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    [<span class="cl">Required</span>(ErrorMessage = <span class="str">"Name is required"</span>)]
+    [<span class="cl">StringLength</span>(<span class="num">100</span>)]
+    <span class="kw">public string</span>  Name     { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    [<span class="cl">Required</span>]
+    [<span class="cl">Range</span>(<span class="num">1</span>, <span class="num">999999</span>, ErrorMessage = <span class="str">"Price must be between 1 and 999999"</span>)]
+    <span class="kw">public decimal</span> Price    { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    [<span class="cl">StringLength</span>(<span class="num">500</span>)]
+    <span class="kw">public string</span>  Description { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    <span class="kw">public bool</span>    InStock  { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="kw">true</span>;
+
+    <span class="kw">public</span> <span class="cl">DateTime</span> CreatedAt { <span class="kw">get</span>; <span class="kw">set</span>; } = DateTime.Now;
+}</pre>
+
+  <!-- STEP 2: DbContext -->
+  <h3>Step 2 — DbContext (AppDbContext.cs)</h3>
+  <p>The DbContext is your bridge to the database. Each <code>DbSet&lt;T&gt;</code> represents one table.</p>
+<pre><span class="cm">// Data/AppDbContext.cs</span>
+<span class="kw">using</span> Microsoft.EntityFrameworkCore;
+
+<span class="kw">public class</span> <span class="cl">AppDbContext</span> : <span class="cl">DbContext</span>
+{
+    <span class="kw">public</span> <span class="fn">AppDbContext</span>(<span class="cl">DbContextOptions</span>&lt;<span class="cl">AppDbContext</span>&gt; options)
+        : <span class="kw">base</span>(options) { }
+
+    <span class="kw">public</span> <span class="cl">DbSet</span>&lt;<span class="cl">Product</span>&gt; Products { <span class="kw">get</span>; <span class="kw">set</span>; }
+}
+
+<span class="cm">// Register in Program.cs:</span>
+builder.Services.<span class="fn">AddDbContext</span>&lt;<span class="cl">AppDbContext</span>&gt;(options =>
+    options.<span class="fn">UseSqlServer</span>(
+        builder.Configuration.<span class="fn">GetConnectionString</span>(<span class="str">"Default"</span>)));
+
+<span class="cm">// Then run migrations in the terminal:</span>
+<span class="cm">// dotnet ef migrations add InitialCreate</span>
+<span class="cm">// dotnet ef database update</span></pre>
+
+  <!-- STEP 3: Controller -->
+  <h3>Step 3 — The Full CRUD Controller (ProductController.cs)</h3>
+  <p>All 4 CRUD operations live here. Each pair of GET/POST methods handles one operation.</p>
+
+  <div class="card">
+    <div class="card-title"><span class="dot dot-green"></span>READ — List all products (Index)</div>
+<pre><span class="cm">// GET /Products  — show list of all products</span>
+<span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Index</span>()
+{
+    <span class="kw">var</span> products = _db.Products
+                      .<span class="fn">OrderByDescending</span>(p => p.CreatedAt)
+                      .<span class="fn">ToList</span>();
+    <span class="kw">return</span> <span class="fn">View</span>(products);
+}
+
+<span class="cm">// GET /Products/Details/5  — show single product</span>
+<span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Details</span>(<span class="kw">int</span> id)
+{
+    <span class="kw">var</span> product = _db.Products.<span class="fn">Find</span>(id);
+    <span class="kw">if</span> (product == <span class="kw">null</span>) <span class="kw">return</span> <span class="fn">NotFound</span>();
+    <span class="kw">return</span> <span class="fn">View</span>(product);
+}</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot dot-blue"></span>CREATE — Add a new product</div>
+<pre><span class="cm">// GET /Products/Create  — show blank form</span>
+[<span class="cl">HttpGet</span>]
+<span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Create</span>()
+{
+    <span class="kw">return</span> <span class="fn">View</span>();
+}
+
+<span class="cm">// POST /Products/Create  — receive form data &amp; save</span>
+[<span class="cl">HttpPost</span>]
+[<span class="cl">ValidateAntiForgeryToken</span>]
+<span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Create</span>(<span class="cl">Product</span> product)
+{
+    <span class="kw">if</span> (!ModelState.IsValid)
+        <span class="kw">return</span> <span class="fn">View</span>(product);   <span class="cm">// validation failed — show errors</span>
+
+    product.CreatedAt = DateTime.Now;
+    _db.Products.<span class="fn">Add</span>(product);
+    _db.<span class="fn">SaveChanges</span>();
+
+    TempData[<span class="str">"Success"</span>] = <span class="str">"Product created successfully!"</span>;
+    <span class="kw">return</span> <span class="fn">RedirectToAction</span>(<span class="str">"Index"</span>);
+}</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot dot-orange"></span>UPDATE — Edit an existing product</div>
+<pre><span class="cm">// GET /Products/Edit/5  — show form pre-filled with existing data</span>
+[<span class="cl">HttpGet</span>]
+<span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Edit</span>(<span class="kw">int</span> id)
+{
+    <span class="kw">var</span> product = _db.Products.<span class="fn">Find</span>(id);
+    <span class="kw">if</span> (product == <span class="kw">null</span>) <span class="kw">return</span> <span class="fn">NotFound</span>();
+    <span class="kw">return</span> <span class="fn">View</span>(product);
+}
+
+<span class="cm">// POST /Products/Edit/5  — receive updated data &amp; save</span>
+[<span class="cl">HttpPost</span>]
+[<span class="cl">ValidateAntiForgeryToken</span>]
+<span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Edit</span>(<span class="kw">int</span> id, <span class="cl">Product</span> product)
+{
+    <span class="kw">if</span> (id != product.Id) <span class="kw">return</span> <span class="fn">BadRequest</span>();
+
+    <span class="kw">if</span> (!ModelState.IsValid)
+        <span class="kw">return</span> <span class="fn">View</span>(product);
+
+    _db.Products.<span class="fn">Update</span>(product);
+    _db.<span class="fn">SaveChanges</span>();
+
+    TempData[<span class="str">"Success"</span>] = <span class="str">"Product updated successfully!"</span>;
+    <span class="kw">return</span> <span class="fn">RedirectToAction</span>(<span class="str">"Index"</span>);
+}</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot dot-purple"></span>DELETE — Remove a product</div>
+<pre><span class="cm">// GET /Products/Delete/5  — show confirmation page</span>
+[<span class="cl">HttpGet</span>]
+<span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Delete</span>(<span class="kw">int</span> id)
+{
+    <span class="kw">var</span> product = _db.Products.<span class="fn">Find</span>(id);
+    <span class="kw">if</span> (product == <span class="kw">null</span>) <span class="kw">return</span> <span class="fn">NotFound</span>();
+    <span class="kw">return</span> <span class="fn">View</span>(product);
+}
+
+<span class="cm">// POST /Products/Delete/5  — actually delete from DB</span>
+[<span class="cl">HttpPost</span>, <span class="cl">ActionName</span>(<span class="str">"Delete"</span>)]
+[<span class="cl">ValidateAntiForgeryToken</span>]
+<span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">DeleteConfirmed</span>(<span class="kw">int</span> id)
+{
+    <span class="kw">var</span> product = _db.Products.<span class="fn">Find</span>(id);
+    <span class="kw">if</span> (product == <span class="kw">null</span>) <span class="kw">return</span> <span class="fn">NotFound</span>();
+
+    _db.Products.<span class="fn">Remove</span>(product);
+    _db.<span class="fn">SaveChanges</span>();
+
+    TempData[<span class="str">"Success"</span>] = <span class="str">"Product deleted."</span>;
+    <span class="kw">return</span> <span class="fn">RedirectToAction</span>(<span class="str">"Index"</span>);
+}</pre>
+  </div>
+
+  <p>Here is the complete controller class wrapper that ties all four operations together:</p>
+<pre><span class="cm">// Controllers/ProductController.cs</span>
+<span class="kw">using</span> Microsoft.AspNetCore.Mvc;
+
+<span class="kw">public class</span> <span class="cl">ProductController</span> : <span class="cl">Controller</span>
+{
+    <span class="kw">private readonly</span> <span class="cl">AppDbContext</span> _db;
+
+    <span class="kw">public</span> <span class="fn">ProductController</span>(<span class="cl">AppDbContext</span> db)
+    {
+        _db = db;  <span class="cm">// injected by DI</span>
+    }
+
+    <span class="cm">// ── READ ─────────────────────────────</span>
+    <span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Index</span>() { <span class="cm">/* ... */</span> }
+    <span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Details</span>(<span class="kw">int</span> id) { <span class="cm">/* ... */</span> }
+
+    <span class="cm">// ── CREATE ───────────────────────────</span>
+    [<span class="cl">HttpGet</span>]  <span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Create</span>() { <span class="cm">/* ... */</span> }
+    [<span class="cl">HttpPost</span>] <span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Create</span>(<span class="cl">Product</span> p) { <span class="cm">/* ... */</span> }
+
+    <span class="cm">// ── UPDATE ───────────────────────────</span>
+    [<span class="cl">HttpGet</span>]  <span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Edit</span>(<span class="kw">int</span> id) { <span class="cm">/* ... */</span> }
+    [<span class="cl">HttpPost</span>] <span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Edit</span>(<span class="kw">int</span> id, <span class="cl">Product</span> p) { <span class="cm">/* ... */</span> }
+
+    <span class="cm">// ── DELETE ───────────────────────────</span>
+    [<span class="cl">HttpGet</span>]  <span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Delete</span>(<span class="kw">int</span> id) { <span class="cm">/* ... */</span> }
+    [<span class="cl">HttpPost</span>] <span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">DeleteConfirmed</span>(<span class="kw">int</span> id) { <span class="cm">/* ... */</span> }
+}</pre>
+
+  <!-- STEP 4: VIEWS -->
+  <h3>Step 4 — The Views</h3>
+  <p>Four views live inside <code>Views/Product/</code> — one for each operation.</p>
+
+  <div class="card">
+    <div class="card-title"><span class="dot dot-green"></span>Index.cshtml — List all products</div>
+<pre>@model <span class="cl">IEnumerable</span>&lt;<span class="cl">Product</span>&gt;
+
+<span class="kw">&lt;h1&gt;</span>Products<span class="kw">&lt;/h1&gt;</span>
+<span class="kw">&lt;a</span> asp-action=<span class="str">"Create"</span> class=<span class="str">"btn"</span><span class="kw">&gt;</span>+ Add New Product<span class="kw">&lt;/a&gt;</span>
+
+@<span class="kw">if</span> (TempData[<span class="str">"Success"</span>] != <span class="kw">null</span>)
+{
+    <span class="kw">&lt;div class="alert"&gt;</span>@TempData[<span class="str">"Success"</span>]<span class="kw">&lt;/div&gt;</span>
+}
+
+<span class="kw">&lt;table&gt;</span>
+  <span class="kw">&lt;thead&gt;</span>
+    <span class="kw">&lt;tr&gt;</span>
+      <span class="kw">&lt;th&gt;</span>Name<span class="kw">&lt;/th&gt;</span>
+      <span class="kw">&lt;th&gt;</span>Price<span class="kw">&lt;/th&gt;</span>
+      <span class="kw">&lt;th&gt;</span>In Stock<span class="kw">&lt;/th&gt;</span>
+      <span class="kw">&lt;th&gt;</span>Actions<span class="kw">&lt;/th&gt;</span>
+    <span class="kw">&lt;/tr&gt;</span>
+  <span class="kw">&lt;/thead&gt;</span>
+  <span class="kw">&lt;tbody&gt;</span>
+  @<span class="kw">foreach</span> (<span class="kw">var</span> p <span class="kw">in</span> Model)
+  {
+      <span class="kw">&lt;tr&gt;</span>
+        <span class="kw">&lt;td&gt;</span>@p.Name<span class="kw">&lt;/td&gt;</span>
+        <span class="kw">&lt;td&gt;</span><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="143054643a44667d7771">[email&#160;protected]</a><span class="kw">&lt;/td&gt;</span>
+        <span class="kw">&lt;td&gt;</span>@(p.InStock ? <span class="str">"Yes"</span> : <span class="str">"No"</span>)<span class="kw">&lt;/td&gt;</span>
+        <span class="kw">&lt;td&gt;</span>
+          <span class="kw">&lt;a</span> asp-action=<span class="str">"Details"</span> asp-route-id=<span class="str">"@p.Id"</span><span class="kw">&gt;</span>View<span class="kw">&lt;/a&gt;</span> |
+          <span class="kw">&lt;a</span> asp-action=<span class="str">"Edit"</span>    asp-route-id=<span class="str">"@p.Id"</span><span class="kw">&gt;</span>Edit<span class="kw">&lt;/a&gt;</span> |
+          <span class="kw">&lt;a</span> asp-action=<span class="str">"Delete"</span>  asp-route-id=<span class="str">"@p.Id"</span><span class="kw">&gt;</span>Delete<span class="kw">&lt;/a&gt;</span>
+        <span class="kw">&lt;/td&gt;</span>
+      <span class="kw">&lt;/tr&gt;</span>
+  }
+  <span class="kw">&lt;/tbody&gt;</span>
+<span class="kw">&lt;/table&gt;</span></pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot dot-blue"></span>Create.cshtml — Add new product form</div>
+<pre>@model <span class="cl">Product</span>
+
+<span class="kw">&lt;h1&gt;</span>Add New Product<span class="kw">&lt;/h1&gt;</span>
+
+<span class="kw">&lt;form</span> asp-action=<span class="str">"Create"</span> method=<span class="str">"post"</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;div&gt;</span>
+        <span class="kw">&lt;label</span> asp-for=<span class="str">"Name"</span><span class="kw">&gt;&lt;/label&gt;</span>
+        <span class="kw">&lt;input</span> asp-for=<span class="str">"Name"</span> <span class="kw">/&gt;</span>
+        <span class="kw">&lt;span</span> asp-validation-for=<span class="str">"Name"</span> class=<span class="str">"text-danger"</span><span class="kw">&gt;&lt;/span&gt;</span>
+    <span class="kw">&lt;/div&gt;</span>
+    <span class="kw">&lt;div&gt;</span>
+        <span class="kw">&lt;label</span> asp-for=<span class="str">"Price"</span><span class="kw">&gt;&lt;/label&gt;</span>
+        <span class="kw">&lt;input</span> asp-for=<span class="str">"Price"</span> <span class="kw">/&gt;</span>
+        <span class="kw">&lt;span</span> asp-validation-for=<span class="str">"Price"</span> class=<span class="str">"text-danger"</span><span class="kw">&gt;&lt;/span&gt;</span>
+    <span class="kw">&lt;/div&gt;</span>
+    <span class="kw">&lt;div&gt;</span>
+        <span class="kw">&lt;label</span> asp-for=<span class="str">"Description"</span><span class="kw">&gt;&lt;/label&gt;</span>
+        <span class="kw">&lt;textarea</span> asp-for=<span class="str">"Description"</span><span class="kw">&gt;&lt;/textarea&gt;</span>
+    <span class="kw">&lt;/div&gt;</span>
+    <span class="kw">&lt;div&gt;</span>
+        <span class="kw">&lt;label</span> asp-for=<span class="str">"InStock"</span><span class="kw">&gt;&lt;/label&gt;</span>
+        <span class="kw">&lt;input</span> asp-for=<span class="str">"InStock"</span> type=<span class="str">"checkbox"</span> <span class="kw">/&gt;</span>
+    <span class="kw">&lt;/div&gt;</span>
+    <span class="kw">&lt;button</span> type=<span class="str">"submit"</span><span class="kw">&gt;</span>Save Product<span class="kw">&lt;/button&gt;</span>
+    <span class="kw">&lt;a</span> asp-action=<span class="str">"Index"</span><span class="kw">&gt;</span>Cancel<span class="kw">&lt;/a&gt;</span>
+<span class="kw">&lt;/form&gt;</span></pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot dot-orange"></span>Edit.cshtml — Update existing product</div>
+<pre>@model <span class="cl">Product</span>
+
+<span class="kw">&lt;h1&gt;</span>Edit Product<span class="kw">&lt;/h1&gt;</span>
+
+<span class="kw">&lt;form</span> asp-action=<span class="str">"Edit"</span> method=<span class="str">"post"</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;input</span> asp-for=<span class="str">"Id"</span> type=<span class="str">"hidden"</span> <span class="kw">/&gt;</span>          <span class="cm">&lt;!-- hidden: keeps ID --&gt;</span>
+    <span class="kw">&lt;input</span> asp-for=<span class="str">"CreatedAt"</span> type=<span class="str">"hidden"</span> <span class="kw">/&gt;</span>  <span class="cm">&lt;!-- preserve original date --&gt;</span>
+
+    <span class="kw">&lt;div&gt;</span>
+        <span class="kw">&lt;label</span> asp-for=<span class="str">"Name"</span><span class="kw">&gt;&lt;/label&gt;</span>
+        <span class="kw">&lt;input</span> asp-for=<span class="str">"Name"</span> <span class="kw">/&gt;</span>
+        <span class="kw">&lt;span</span> asp-validation-for=<span class="str">"Name"</span> class=<span class="str">"text-danger"</span><span class="kw">&gt;&lt;/span&gt;</span>
+    <span class="kw">&lt;/div&gt;</span>
+    <span class="kw">&lt;div&gt;</span>
+        <span class="kw">&lt;label</span> asp-for=<span class="str">"Price"</span><span class="kw">&gt;&lt;/label&gt;</span>
+        <span class="kw">&lt;input</span> asp-for=<span class="str">"Price"</span> <span class="kw">/&gt;</span>
+        <span class="kw">&lt;span</span> asp-validation-for=<span class="str">"Price"</span> class=<span class="str">"text-danger"</span><span class="kw">&gt;&lt;/span&gt;</span>
+    <span class="kw">&lt;/div&gt;</span>
+    <span class="kw">&lt;div&gt;</span>
+        <span class="kw">&lt;label</span> asp-for=<span class="str">"Description"</span><span class="kw">&gt;&lt;/label&gt;</span>
+        <span class="kw">&lt;textarea</span> asp-for=<span class="str">"Description"</span><span class="kw">&gt;&lt;/textarea&gt;</span>
+    <span class="kw">&lt;/div&gt;</span>
+    <span class="kw">&lt;div&gt;</span>
+        <span class="kw">&lt;label</span> asp-for=<span class="str">"InStock"</span><span class="kw">&gt;&lt;/label&gt;</span>
+        <span class="kw">&lt;input</span> asp-for=<span class="str">"InStock"</span> type=<span class="str">"checkbox"</span> <span class="kw">/&gt;</span>
+    <span class="kw">&lt;/div&gt;</span>
+    <span class="kw">&lt;button</span> type=<span class="str">"submit"</span><span class="kw">&gt;</span>Update Product<span class="kw">&lt;/button&gt;</span>
+    <span class="kw">&lt;a</span> asp-action=<span class="str">"Index"</span><span class="kw">&gt;</span>Cancel<span class="kw">&lt;/a&gt;</span>
+<span class="kw">&lt;/form&gt;</span></pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot dot-purple"></span>Delete.cshtml — Confirmation page</div>
+<pre>@model <span class="cl">Product</span>
+
+<span class="kw">&lt;h1&gt;</span>Delete Product?<span class="kw">&lt;/h1&gt;</span>
+<span class="kw">&lt;p&gt;</span>Are you sure you want to delete <span class="kw">&lt;strong&gt;</span>@Model.Name<span class="kw">&lt;/strong&gt;</span>?<span class="kw">&lt;/p&gt;</span>
+
+<span class="kw">&lt;div&gt;</span>
+    <span class="kw">&lt;p&gt;</span>Name: @Model.Name<span class="kw">&lt;/p&gt;</span>
+    <span class="kw">&lt;p&gt;</span>Price: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="7a5e3a37151e1f16542a0813191f">[email&#160;protected]</a><span class="kw">&lt;/p&gt;</span>
+    <span class="kw">&lt;p&gt;</span>In Stock: @(Model.InStock ? <span class="str">"Yes"</span> : <span class="str">"No"</span>)<span class="kw">&lt;/p&gt;</span>
+<span class="kw">&lt;/div&gt;</span>
+
+<span class="cm">&lt;!-- This POST form triggers the actual delete --&gt;</span>
+<span class="kw">&lt;form</span> asp-action=<span class="str">"Delete"</span> method=<span class="str">"post"</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;input</span> asp-for=<span class="str">"Id"</span> type=<span class="str">"hidden"</span> <span class="kw">/&gt;</span>
+    <span class="kw">&lt;button</span> type=<span class="str">"submit"</span><span class="kw">&gt;</span>Yes, Delete<span class="kw">&lt;/button&gt;</span>
+    <span class="kw">&lt;a</span> asp-action=<span class="str">"Index"</span><span class="kw">&gt;</span>Cancel<span class="kw">&lt;/a&gt;</span>
+<span class="kw">&lt;/form&gt;</span></pre>
+  </div>
+
+  <!-- URL Map -->
+  <h3>URL Map — What URL does what</h3>
+  <table>
+    <tr><th>HTTP Method</th><th>URL</th><th>Controller Action</th><th>What happens</th></tr>
+    <tr><td><code>GET</code></td><td><code>/Products</code></td><td><code>Index()</code></td><td>Shows the list of all products</td></tr>
+    <tr><td><code>GET</code></td><td><code>/Products/Details/5</code></td><td><code>Details(5)</code></td><td>Shows one product (id=5)</td></tr>
+    <tr><td><code>GET</code></td><td><code>/Products/Create</code></td><td><code>Create()</code></td><td>Shows the blank create form</td></tr>
+    <tr><td><code>POST</code></td><td><code>/Products/Create</code></td><td><code>Create(product)</code></td><td>Saves the new product to DB</td></tr>
+    <tr><td><code>GET</code></td><td><code>/Products/Edit/5</code></td><td><code>Edit(5)</code></td><td>Shows edit form pre-filled</td></tr>
+    <tr><td><code>POST</code></td><td><code>/Products/Edit/5</code></td><td><code>Edit(5, product)</code></td><td>Saves the updated product</td></tr>
+    <tr><td><code>GET</code></td><td><code>/Products/Delete/5</code></td><td><code>Delete(5)</code></td><td>Shows delete confirmation page</td></tr>
+    <tr><td><code>POST</code></td><td><code>/Products/Delete/5</code></td><td><code>DeleteConfirmed(5)</code></td><td>Permanently deletes the product</td></tr>
+  </table>
+
+  <div class="warn">⚠️ <strong>Always use POST for Delete!</strong> Never delete data with a GET request. A GET request can be triggered accidentally (e.g. by a search engine crawler or prefetch).</div>
+  <div class="tip">✅ <strong>TempData</strong> is used to pass one-time success/error messages to the next page after a redirect. It disappears after being read once — perfect for "Product saved!" flash messages.</div>
+  <div class="note">📌 <strong>Quick scaffold tip:</strong> In Visual Studio, right-click the Controllers folder → Add → New Scaffolded Item → MVC Controller with Views, using Entity Framework. It auto-generates all this CRUD code for you in seconds!</div>
+
+</div>
+
+<!-- 23 Interview Questions -->
+<div class="section" id="s22">
+  <div class="page-header">
+    <div class="topic-badge">Topic 23</div>
+    <div class="page-title">Interview Questions</div>
+    <div class="page-subtitle">Easy → Medium → Hard — for Fresher, Intermediate &amp; Expert levels</div>
+  </div>
+  <p>Click a difficulty level to see the questions. Click any question to reveal the answer. Use these to prepare for your .NET MVC interviews.</p>
+
+  <!-- Tabs -->
+  <div class="iq-tabs">
+    <div class="iq-tab active-easy" id="tab-easy"   onclick="switchTab('easy')">🟢 Easy — Fresher</div>
+    <div class="iq-tab"             id="tab-medium" onclick="switchTab('medium')">🟠 Medium — Intermediate</div>
+    <div class="iq-tab"             id="tab-hard"   onclick="switchTab('hard')">🔴 Hard — Expert</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       EASY — FRESHER
+  ═══════════════════════════════════════════ -->
+  <div class="iq-panel active" id="panel-easy">
+    <div class="iq-badge easy">🟢 Easy &nbsp;·&nbsp; Fresher Level</div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q1</span><span class="qtxt">What is ASP.NET Core MVC?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">ASP.NET Core MVC is a <strong>web framework by Microsoft</strong> for building web applications and APIs. It uses the <strong>MVC (Model-View-Controller)</strong> design pattern to separate concerns:
+        <ul>
+          <li><strong>Model</strong> — holds data and business logic</li>
+          <li><strong>View</strong> — displays the UI (HTML)</li>
+          <li><strong>Controller</strong> — handles HTTP requests and connects Model with View</li>
+        </ul>
+        It is cross-platform, high performance, and open source.
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q2</span><span class="qtxt">What is the difference between MVC and Web API?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">
+        <ul>
+          <li><strong>MVC</strong> returns HTML Views — used for browser-facing websites</li>
+          <li><strong>Web API</strong> returns JSON/XML data — used for mobile apps, SPAs, or when other systems need your data</li>
+        </ul>
+        MVC controllers inherit from <code>Controller</code>. API controllers inherit from <code>ControllerBase</code> and are decorated with <code>[ApiController]</code>.
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q3</span><span class="qtxt">What is a Controller in MVC?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">A Controller is a C# class that <strong>handles incoming HTTP requests</strong> and returns a response. It inherits from <code>Controller</code> base class. Each public method is called an <strong>Action Method</strong>. For example:
+        <pre><span class="kw">public class</span> <span class="cl">HomeController</span> : <span class="cl">Controller</span>
+{
+    <span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Index</span>() => <span class="fn">View</span>();
+}</pre>
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q4</span><span class="qtxt">What is Razor syntax?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">Razor is a <strong>templating syntax</strong> that lets you write C# code inside HTML files. Files use the <code>.cshtml</code> extension. You use the <code>@</code> symbol to switch from HTML to C#:
+        <pre>@<span class="kw">if</span> (Model.Price > <span class="num">100</span>) { <span class="kw">&lt;span&gt;</span>Expensive<span class="kw">&lt;/span&gt;</span> }</pre>
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q5</span><span class="qtxt">What is ViewBag and how is it different from ViewData?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">Both are used to <strong>pass data from Controller to View</strong>:
+        <ul>
+          <li><strong>ViewBag</strong> — dynamic property, no casting needed: <code>ViewBag.Title = "Hello"</code></li>
+          <li><strong>ViewData</strong> — dictionary-based, requires casting: <code>ViewData["Title"] = "Hello"</code></li>
+        </ul>
+        Both live for one request only. For strongly typed data, always prefer a <strong>ViewModel</strong> passed to <code>View(model)</code>.
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q6</span><span class="qtxt">What is a Model in ASP.NET MVC?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">A Model is a plain C# class that <strong>represents data</strong> in the application. It can also include validation rules via Data Annotations:
+        <pre><span class="kw">public class</span> <span class="cl">Product</span>
+{
+    [<span class="cl">Required</span>] <span class="kw">public string</span> Name  { <span class="kw">get</span>; <span class="kw">set</span>; }
+    [<span class="cl">Range</span>(<span class="num">1</span>,<span class="num">9999</span>)] <span class="kw">public decimal</span> Price { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</pre>
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q7</span><span class="qtxt">What does the [HttpPost] attribute do?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">The <code>[HttpPost]</code> attribute marks an action method to respond <strong>only to HTTP POST requests</strong>. Without it, action methods respond to GET by default. It is commonly used on form submission handlers:
+        <pre>[<span class="cl">HttpPost</span>]
+<span class="kw">public</span> <span class="cl">IActionResult</span> <span class="fn">Create</span>(<span class="cl">Product</span> p) { ... }</pre>
+        Other verbs: <code>[HttpGet]</code>, <code>[HttpPut]</code>, <code>[HttpDelete]</code>, <code>[HttpPatch]</code>.
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q8</span><span class="qtxt">What is the wwwroot folder?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">The <code>wwwroot</code> folder is the <strong>web root</strong> — it stores all static files that are served directly to the browser: CSS, JavaScript, images, and fonts. Files here are publicly accessible. The middleware <code>app.UseStaticFiles()</code> must be registered to serve them.</div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q9</span><span class="qtxt">What is TempData?</span><span class="chevron">▾</span></div>
+      <div class="qa-a"><code>TempData</code> is used to <strong>pass data between two consecutive requests</strong> (typically after a redirect). It is stored in session and automatically cleared after being read once. Perfect for one-time flash messages like "Record saved!":
+        <pre>TempData[<span class="str">"Msg"</span>] = <span class="str">"Saved!"</span>;
+<span class="kw">return</span> <span class="fn">RedirectToAction</span>(<span class="str">"Index"</span>); <span class="cm">// msg survives this redirect</span></pre>
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q10</span><span class="qtxt">What is model binding?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">Model binding is the process where ASP.NET Core <strong>automatically maps HTTP request data</strong> (form fields, route values, query strings) to the parameters of an action method. For example, when a form is submitted, the framework fills a <code>Product</code> object with the form values without you writing any manual parsing code.</div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q11</span><span class="qtxt">What is the difference between RedirectToAction and Redirect?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">
+        <ul>
+          <li><strong>RedirectToAction("Index")</strong> — redirects to another action in the same or different controller. URL is generated automatically.</li>
+          <li><strong>Redirect("https://...")</strong> — redirects to a specific raw URL (local or external).</li>
+        </ul>
+        Always use <code>RedirectToAction</code> for internal navigation — it is safer and doesn't hardcode URLs.
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q12</span><span class="qtxt">What is the purpose of _ViewStart.cshtml?</span><span class="chevron">▾</span></div>
+      <div class="qa-a"><code>_ViewStart.cshtml</code> runs automatically before every View and sets the <strong>default layout</strong> for all views. This saves you from repeating <code>Layout = "_Layout"</code> in every file:
+        <pre>@{ Layout = <span class="str">"_Layout"</span>; }</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       MEDIUM — INTERMEDIATE
+  ═══════════════════════════════════════════ -->
+  <div class="iq-panel" id="panel-medium">
+    <div class="iq-badge medium">🟠 Medium &nbsp;·&nbsp; Intermediate Level</div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q1</span><span class="qtxt">What is Dependency Injection and why is it important?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">Dependency Injection (DI) is a design pattern where a class <strong>receives its dependencies from outside</strong> rather than creating them internally. ASP.NET Core has a built-in DI container. It makes code:
+        <ul>
+          <li><strong>Testable</strong> — you can inject mock/fake objects in tests</li>
+          <li><strong>Loosely coupled</strong> — classes depend on abstractions (interfaces), not concrete types</li>
+          <li><strong>Maintainable</strong> — swapping implementations requires only one line change in Program.cs</li>
+        </ul>
+        The three lifetimes are <strong>Transient</strong> (new every time), <strong>Scoped</strong> (once per request), and <strong>Singleton</strong> (once per app lifetime).
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q2</span><span class="qtxt">What is the Repository Pattern and what problem does it solve?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">The Repository Pattern centralizes all <strong>data access logic in a single class</strong>, keeping it out of controllers. It solves:
+        <ul>
+          <li><strong>Duplication</strong> — no more scattered <code>_db.Products.ToList()</code> across many controllers</li>
+          <li><strong>Testability</strong> — controllers can be tested with a mock repository, no DB needed</li>
+          <li><strong>Separation of concerns</strong> — controllers focus on HTTP logic, repositories focus on data</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q3</span><span class="qtxt">Explain the Entity Framework Core migration workflow.</span><span class="chevron">▾</span></div>
+      <div class="qa-a">EF Core migrations track changes to your model and generate the SQL to update the database:
+        <pre><span class="cm"># 1. Create a migration (generates SQL script)</span>
+dotnet ef migrations add AddProductTable
+
+<span class="cm"># 2. Apply migration to the database</span>
+dotnet ef database update
+
+<span class="cm"># 3. Undo last migration</span>
+dotnet ef migrations remove</pre>
+        Each migration creates an <code>Up()</code> method (apply) and a <code>Down()</code> method (rollback).
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q4</span><span class="qtxt">What is the difference between Scoped, Transient, and Singleton lifetimes?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">
+        <ul>
+          <li><strong>Transient</strong> — a brand new instance is created every time the service is requested. Best for lightweight, stateless services.</li>
+          <li><strong>Scoped</strong> — one instance is created per HTTP request and shared within that request. Best for DbContext and business services.</li>
+          <li><strong>Singleton</strong> — one instance is created when the app starts and reused forever. Best for caching, config, or logging helpers.</li>
+        </ul>
+        ⚠️ Never inject a Scoped service into a Singleton — it will cause data corruption.
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q5</span><span class="qtxt">What is Middleware and how does it work?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">Middleware are components arranged in a <strong>pipeline</strong>. Every HTTP request passes through each piece of middleware in the order it was registered. Each piece can:
+        <ul>
+          <li>Inspect or modify the request</li>
+          <li>Call <code>next()</code> to pass to the next component</li>
+          <li>Inspect or modify the response on the way back</li>
+          <li>Short-circuit (e.g., return 401 without calling next)</li>
+        </ul>
+        Order matters: <code>UseAuthentication</code> must come before <code>UseAuthorization</code>.
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q6</span><span class="qtxt">What is ModelState.IsValid and when does it return false?</span><span class="chevron">▾</span></div>
+      <div class="qa-a"><code>ModelState.IsValid</code> checks whether the submitted data <strong>passes all validation rules</strong> defined by Data Annotations on the model. It returns <code>false</code> when:
+        <ul>
+          <li>A <code>[Required]</code> field is empty</li>
+          <li>A <code>[Range]</code> value is out of bounds</li>
+          <li>An <code>[EmailAddress]</code> field has an invalid format</li>
+          <li>Any custom validation fails</li>
+        </ul>
+        Always check it in POST action methods before saving to the database.
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q7</span><span class="qtxt">What is the difference between [Authorize] and [AllowAnonymous]?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">
+        <ul>
+          <li><strong>[Authorize]</strong> — requires the user to be logged in. Can also restrict by role: <code>[Authorize(Roles = "Admin")]</code>. Applied to a controller or a single action.</li>
+          <li><strong>[AllowAnonymous]</strong> — overrides <code>[Authorize]</code> on a specific action, allowing anyone to access it even if the controller is locked down.</li>
+        </ul>
+        Typically you put <code>[Authorize]</code> on the whole controller and <code>[AllowAnonymous]</code> on the Login/Register actions only.
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q8</span><span class="qtxt">What are Tag Helpers and how are they better than HTML Helpers?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">Tag Helpers are server-side components that <strong>look like regular HTML attributes</strong>:
+        <pre><span class="kw">&lt;input</span> asp-for=<span class="str">"Name"</span> <span class="kw">/&gt;</span>   <span class="cm">&lt;!-- Tag Helper --&gt;</span>
+@Html.<span class="fn">TextBoxFor</span>(m => m.Name)   <span class="cm">&lt;!-- HTML Helper --&gt;</span></pre>
+        Tag Helpers are preferred because they blend naturally with HTML, work with IntelliSense, are easier for front-end developers to read, and don't break HTML syntax highlighters.
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q9</span><span class="qtxt">What is the difference between eager loading and lazy loading in EF Core?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">
+        <ul>
+          <li><strong>Eager Loading</strong> — loads related data immediately with the main query using <code>.Include()</code>. One SQL query with a JOIN. Best when you know you will need the related data.</li>
+          <li><strong>Lazy Loading</strong> — related data is loaded automatically when you access the navigation property for the first time. Triggers an extra SQL query per access. Can cause the N+1 query problem.</li>
+          <li><strong>Explicit Loading</strong> — you manually load related data when you need it using <code>_db.Entry(product).Collection(p => p.Tags).Load()</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q10</span><span class="qtxt">What is CSRF and how does ASP.NET MVC protect against it?</span><span class="chevron">▾</span></div>
+      <div class="qa-a"><strong>CSRF (Cross-Site Request Forgery)</strong> is an attack where a malicious website tricks your browser into submitting a form to a legitimate site you are already logged in to. ASP.NET Core protects against it using the <strong>Anti-Forgery Token</strong>:
+        <ul>
+          <li>Add <code>[ValidateAntiForgeryToken]</code> to POST actions</li>
+          <li>Tag Helpers automatically include the token in forms using <code>asp-action</code></li>
+          <li>The token is a hidden field that must match a cookie value — an attacker's site cannot read your cookie</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q11</span><span class="qtxt">What is the difference between ViewBag, ViewData, TempData, and Session?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">
+        <ul>
+          <li><strong>ViewBag / ViewData</strong> — pass data from Controller to View for the current request only</li>
+          <li><strong>TempData</strong> — survives one redirect, then is cleared. Used for flash messages after POST-Redirect-GET</li>
+          <li><strong>Session</strong> — persists across multiple requests for the same user session. Stored server-side. Used for user preferences, shopping carts, etc.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q12</span><span class="qtxt">What is async/await in .NET and why should you use it in controllers?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">Async/await allows <strong>non-blocking I/O operations</strong>. When a controller action awaits a database call, the thread is freed to handle other requests while waiting. This dramatically improves server throughput under load:
+        <pre><span class="kw">public async</span> <span class="cl">Task</span>&lt;<span class="cl">IActionResult</span>&gt; <span class="fn">Index</span>()
+{
+    <span class="kw">var</span> products = <span class="kw">await</span> _db.Products.<span class="fn">ToListAsync</span>();
+    <span class="kw">return</span> <span class="fn">View</span>(products);
+}</pre>
+        Always use <code>ToListAsync()</code>, <code>FindAsync()</code>, <code>SaveChangesAsync()</code> instead of their synchronous counterparts.
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       HARD — EXPERT
+  ═══════════════════════════════════════════ -->
+  <div class="iq-panel" id="panel-hard">
+    <div class="iq-badge hard">🔴 Hard &nbsp;·&nbsp; Expert Level</div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q1</span><span class="qtxt">Explain the ASP.NET Core request pipeline in detail.</span><span class="chevron">▾</span></div>
+      <div class="qa-a">The pipeline is a chain of middleware components. When a request arrives:
+        <ul>
+          <li>Each middleware calls <code>await next(context)</code> to pass control forward</li>
+          <li>After the inner middleware completes, execution resumes backwards through each middleware</li>
+          <li>A middleware can short-circuit (not call next) — e.g., authentication failure returns 401 immediately</li>
+        </ul>
+        Key internal components: <strong>Kestrel</strong> (HTTP server) → <strong>IIS Integration</strong> (on Windows) → <strong>Routing</strong> → <strong>Endpoint Dispatch</strong> → <strong>Controller/Action</strong>. The <code>WebApplication.CreateBuilder()</code> sets up the host, DI container, and configuration. <code>app.Build()</code> builds the middleware pipeline. <code>app.Run()</code> starts Kestrel.
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q2</span><span class="qtxt">What is CQRS and when should you use it? What are the trade-offs?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">CQRS (Command Query Responsibility Segregation) separates read models (Queries) from write models (Commands). <strong>When to use it:</strong>
+        <ul>
+          <li>Read and write workloads need to scale independently</li>
+          <li>Read models are much more complex than write models (e.g., aggregated dashboards)</li>
+          <li>Event Sourcing is being used</li>
+        </ul>
+        <strong>Trade-offs:</strong>
+        <ul>
+          <li>✅ Better scalability, separation of concerns, easier to optimise reads and writes independently</li>
+          <li>❌ More classes and files, complexity overhead for small apps, eventual consistency can be hard to reason about</li>
+        </ul>
+        Implemented in .NET using <strong>MediatR</strong> library with <code>IRequest&lt;T&gt;</code> and <code>IRequestHandler&lt;T&gt;</code>.
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q3</span><span class="qtxt">How does ASP.NET Core Identity work internally?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">ASP.NET Core Identity stores user data in a database (typically via EF Core) and handles:
+        <ul>
+          <li><strong>Password hashing</strong> — PBKDF2 with HMAC-SHA256, salted and stretched</li>
+          <li><strong>Claim-based identity</strong> — after login, a <code>ClaimsPrincipal</code> is created with user claims (Id, Email, Roles)</li>
+          <li><strong>Cookie authentication</strong> — the claims are serialized into an encrypted cookie. On each request the cookie is validated and the <code>HttpContext.User</code> is populated</li>
+          <li><strong>Roles and Policies</strong> — roles are just string claims. Policies allow complex rules like "must be Admin AND have verified email"</li>
+        </ul>
+        You can extend <code>IdentityUser</code> and <code>IdentityRole</code> with custom properties.
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q4</span><span class="qtxt">What is the N+1 query problem and how do you fix it?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">The N+1 problem occurs when you load a list of N items and then execute 1 extra query per item to load related data — resulting in N+1 total queries:
+        <pre><span class="cm">// BAD: 1 query to get orders + 1 per order for customer</span>
+<span class="kw">var</span> orders = _db.Orders.<span class="fn">ToList</span>(); <span class="cm">// 1 query</span>
+<span class="kw">foreach</span> (<span class="kw">var</span> o <span class="kw">in</span> orders)
+    Console.<span class="fn">WriteLine</span>(o.Customer.Name); <span class="cm">// N queries!</span>
+
+<span class="cm">// GOOD: eager load with Include — 1 query total</span>
+<span class="kw">var</span> orders = _db.Orders
+    .<span class="fn">Include</span>(o => o.Customer)
+    .<span class="fn">ToList</span>();</pre>
+        Always use <code>.Include()</code> for navigation properties you know you will need, or use <strong>projection</strong> with <code>.Select()</code> to fetch only required fields.
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q5</span><span class="qtxt">How do you implement custom middleware? What are the three ways?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">Three ways to write middleware:
+        <ul>
+          <li><strong>1. Convention-based class</strong> (recommended) — a class with <code>InvokeAsync(HttpContext)</code> method. Registered with <code>app.UseMiddleware&lt;T&gt;()</code>.</li>
+          <li><strong>2. IMiddleware interface</strong> — more DI-friendly, supports scoped services. Registered with <code>app.UseMiddleware&lt;T&gt;()</code> after <code>services.AddTransient&lt;T&gt;()</code>.</li>
+          <li><strong>3. Inline with app.Use()</strong> — for quick one-liners: <code>app.Use(async (ctx, next) => { ...; await next(); });</code></li>
+        </ul>
+        Use <code>app.Run()</code> for terminal middleware (does not call next). Use <code>app.Use()</code> for pass-through middleware.
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q6</span><span class="qtxt">How does JWT authentication work in ASP.NET Core Web API?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">JWT (JSON Web Token) is a <strong>stateless authentication mechanism</strong>:
+        <ul>
+          <li><strong>Login</strong> — server validates credentials, creates a JWT signed with a secret key, returns it to the client</li>
+          <li><strong>Subsequent requests</strong> — client sends the token in the <code>Authorization: Bearer &lt;token&gt;</code> header</li>
+          <li><strong>Validation</strong> — server verifies the signature, checks expiry, and extracts claims without hitting the database</li>
+        </ul>
+        JWT has 3 parts: <code>Header.Payload.Signature</code> (Base64 encoded). The payload contains claims. The signature ensures the token was not tampered with. Register with:
+        <pre>builder.Services.<span class="fn">AddAuthentication</span>(JwtBearerDefaults.AuthenticationScheme)
+    .<span class="fn">AddJwtBearer</span>(options => { ... });</pre>
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q7</span><span class="qtxt">What is the difference between IActionResult and ActionResult&lt;T&gt;?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">
+        <ul>
+          <li><strong>IActionResult</strong> — non-generic interface. Can return any result (View, Json, Redirect, NotFound). No type information at compile time.</li>
+          <li><strong>ActionResult&lt;T&gt;</strong> — generic version for Web APIs. Can return either an HTTP result (NotFound, BadRequest) OR a typed object <code>T</code>. Swagger can auto-detect the response type for documentation.</li>
+        </ul>
+        <pre><span class="cm">// Prefer this in API controllers:</span>
+<span class="kw">public</span> <span class="cl">ActionResult</span>&lt;<span class="cl">Product</span>&gt; <span class="fn">Get</span>(<span class="kw">int</span> id)
+{
+    <span class="kw">var</span> p = _db.Products.<span class="fn">Find</span>(id);
+    <span class="kw">return</span> p == <span class="kw">null</span> ? <span class="fn">NotFound</span>() : p;
+}</pre>
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q8</span><span class="qtxt">Explain the Unit of Work pattern and how it relates to Repository Pattern.</span><span class="chevron">▾</span></div>
+      <div class="qa-a">The Unit of Work (UoW) pattern wraps <strong>multiple repository operations into a single database transaction</strong>. Instead of each repository calling <code>SaveChanges()</code>, the UoW calls it once at the end:
+        <pre><span class="kw">public interface</span> <span class="cl">IUnitOfWork</span> : <span class="cl">IDisposable</span>
+{
+    <span class="cl">IProductRepository</span> Products { <span class="kw">get</span>; }
+    <span class="cl">IOrderRepository</span>   Orders   { <span class="kw">get</span>; }
+    <span class="kw">int</span> <span class="fn">Complete</span>(); <span class="cm">// calls SaveChanges()</span>
+}
+
+<span class="cm">// Usage:</span>
+_uow.Products.<span class="fn">Add</span>(product);
+_uow.Orders.<span class="fn">Add</span>(order);
+_uow.<span class="fn">Complete</span>(); <span class="cm">// both saved atomically</span></pre>
+        EF Core's <code>DbContext</code> is already an implementation of UoW — it tracks all changes and commits them in one <code>SaveChanges()</code> call.
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q9</span><span class="qtxt">How would you optimise a slow ASP.NET Core application?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">A structured approach:
+        <ul>
+          <li><strong>Database</strong> — add proper indexes, fix N+1 queries with <code>.Include()</code>, use projections with <code>.Select()</code>, use compiled queries for hot paths</li>
+          <li><strong>Caching</strong> — use <code>IMemoryCache</code> for in-memory caching, Redis for distributed caching, Response Caching middleware for full-page caches</li>
+          <li><strong>Async everywhere</strong> — use <code>async/await</code> on all I/O operations to free threads</li>
+          <li><strong>Minimize allocations</strong> — use <code>Span&lt;T&gt;</code>, <code>ArrayPool</code>, avoid boxing in hot paths</li>
+          <li><strong>Output caching / CDN</strong> — cache static assets and API responses</li>
+          <li><strong>Profiling</strong> — use MiniProfiler, Application Insights, or dotnet-trace to find the actual bottleneck before optimising</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q10</span><span class="qtxt">What is SignalR and how does it handle fallbacks when WebSockets are not available?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">SignalR provides real-time, bidirectional communication between server and clients. It uses a <strong>transport negotiation process</strong>:
+        <ul>
+          <li>First tries <strong>WebSockets</strong> — most efficient, full duplex</li>
+          <li>Falls back to <strong>Server-Sent Events (SSE)</strong> — server-to-client only, HTTP/1.1</li>
+          <li>Falls back to <strong>Long Polling</strong> — client keeps an open HTTP request, server holds it until there is data, then client immediately reconnects</li>
+        </ul>
+        This negotiation is transparent — your code stays the same regardless of transport. SignalR also handles automatic reconnection with <code>.withAutomaticReconnect()</code>.
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q11</span><span class="qtxt">How do you handle global exception handling in ASP.NET Core?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">Three approaches:
+        <ul>
+          <li><strong>UseExceptionHandler middleware</strong> — catches unhandled exceptions and redirects to an error page: <code>app.UseExceptionHandler("/Home/Error")</code></li>
+          <li><strong>IExceptionFilter / IAsyncExceptionFilter</strong> — a filter that runs on action-level exceptions. Apply globally via <code>services.AddControllers(o => o.Filters.Add&lt;GlobalExceptionFilter&gt;())</code></li>
+          <li><strong>Problem Details (RFC 7807)</strong> — for APIs, use <code>app.UseExceptionHandler()</code> with ProblemDetails to return standardized JSON error responses</li>
+        </ul>
+        Always log the exception with <code>ILogger</code> before responding. Never expose internal stack traces in production — use different error pages for Development vs Production environments.
+      </div>
+    </div>
+
+    <div class="qa-item" onclick="toggleQ(this)">
+      <div class="qa-q"><span class="qnum">Q12</span><span class="qtxt">What is the difference between gRPC and REST? When would you choose one over the other?</span><span class="chevron">▾</span></div>
+      <div class="qa-a">
+        <ul>
+          <li><strong>Protocol</strong> — REST uses HTTP/1.1 with JSON text. gRPC uses HTTP/2 with Protobuf binary.</li>
+          <li><strong>Speed</strong> — gRPC can be 5–10x faster due to binary serialization and HTTP/2 multiplexing.</li>
+          <li><strong>Contract</strong> — REST has no enforced contract. gRPC uses a strict <code>.proto</code> schema — both sides must agree.</li>
+          <li><strong>Streaming</strong> — gRPC supports server streaming, client streaming, and bidirectional streaming natively.</li>
+        </ul>
+        <strong>Choose REST when:</strong> building public APIs, browser-facing endpoints, or when you need maximum interoperability. <strong>Choose gRPC when:</strong> building internal microservices that need high performance, strict contracts, or streaming.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 24 Free Resources -->
+<div class="section" id="s23">
+  <div class="page-header">
+    <div class="topic-badge">Topic 24</div>
+    <div class="page-title">Free Learning Resources</div>
+    <div class="page-subtitle">Best free courses, docs, and YouTube channels to master .NET MVC</div>
+  </div>
+  <p>All links below are completely free. Start with the official Microsoft docs, then pick a YouTube playlist or course that suits your learning style.</p>
+
+  <!-- Official Docs -->
+  <h3>📄 Official Microsoft Documentation</h3>
+  <div class="res-grid">
+
+    <a class="res-card" href="https://learn.microsoft.com/en-us/aspnet/core/mvc/overview" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(79,142,247,.15);color:var(--accent)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15v-4H7l5-8v4h4l-5 8z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">ASP.NET Core MVC Overview</div>
+        <div class="res-sub">learn.microsoft.com</div>
+        <div class="res-tag tag-official">Official</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+    <a class="res-card" href="https://learn.microsoft.com/en-us/ef/core/" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(56,217,169,.15);color:var(--accent2)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6H4v2l8 5 8-5V6zm0 4.236l-8 5-8-5V18h16v-7.764z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">Entity Framework Core Docs</div>
+        <div class="res-sub">learn.microsoft.com</div>
+        <div class="res-tag tag-official">Official</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+    <a class="res-card" href="https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-mvc-app/start-mvc" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(192,132,252,.15);color:var(--accent4)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l4 2.18V17l7 4 7-4v-5.82L23 9 12 3zm6 12.99l-6 3.43-6-3.43v-3.83l6 3.28 6-3.28v3.83zM12 14.72L5.56 11.2 12 7.67l6.44 3.53L12 14.72z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">Build Your First MVC App — Tutorial</div>
+        <div class="res-sub">learn.microsoft.com</div>
+        <div class="res-tag tag-official">Official</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+    <a class="res-card" href="https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(247,147,79,.15);color:var(--accent3)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">C# Language Tour</div>
+        <div class="res-sub">learn.microsoft.com</div>
+        <div class="res-tag tag-official">Official</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+  </div>
+
+  <!-- YouTube -->
+  <h3>▶️ YouTube — Free Video Courses</h3>
+  <div class="res-grid">
+
+    <a class="res-card" href="https://www.youtube.com/watch?v=hZ1DASYd9rk" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(224,62,62,.15);color:#e03e3e">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2s-.3-1.9-1.1-2.7c-1-.9-2.2-1-2.7-1C16.8 2.3 12 2.3 12 2.3s-4.8 0-7.7.2c-.5.1-1.7.1-2.7 1C.8 4.3.5 6.2.5 6.2S.2 8.4.2 10.6v2.1c0 2.2.3 4.4.3 4.4s.3 1.9 1.1 2.7c1 .9 2.4.9 3 1 2.2.2 9.4.2 9.4.2s4.8 0 7.7-.2c.5-.1 1.7-.1 2.7-1 .8-.8 1.1-2.7 1.1-2.7s.3-2.2.3-4.4v-2.1c0-2.2-.3-4.4-.3-4.4zM9.7 15.5V8.4l6.6 3.6-6.6 3.5z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">ASP.NET Core MVC (.NET 8) Full Course</div>
+        <div class="res-sub">freeCodeCamp · ~4 hrs</div>
+        <div class="res-tag tag-youtube">YouTube</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+    <a class="res-card" href="https://www.youtube.com/playlist?list=PL6n9fhu94yhVkdrusLaQsfERmL_Jh4XmU" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(224,62,62,.15);color:#e03e3e">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2s-.3-1.9-1.1-2.7c-1-.9-2.2-1-2.7-1C16.8 2.3 12 2.3 12 2.3s-4.8 0-7.7.2c-.5.1-1.7.1-2.7 1C.8 4.3.5 6.2.5 6.2S.2 8.4.2 10.6v2.1c0 2.2.3 4.4.3 4.4s.3 1.9 1.1 2.7c1 .9 2.4.9 3 1 2.2.2 9.4.2 9.4.2s4.8 0 7.7-.2c.5-.1 1.7-.1 2.7-1 .8-.8 1.1-2.7 1.1-2.7s.3-2.2.3-4.4v-2.1c0-2.2-.3-4.4-.3-4.4zM9.7 15.5V8.4l6.6 3.6-6.6 3.5z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">ASP.NET Core Tutorial for Beginners</div>
+        <div class="res-sub">kudvenkat · 80+ videos</div>
+        <div class="res-tag tag-youtube">YouTube</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+    <a class="res-card" href="https://www.youtube.com/playlist?list=PLdo4fOcmZ0oW8nviYduHnkQ-caKE6kyDb" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(224,62,62,.15);color:#e03e3e">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2s-.3-1.9-1.1-2.7c-1-.9-2.2-1-2.7-1C16.8 2.3 12 2.3 12 2.3s-4.8 0-7.7.2c-.5.1-1.7.1-2.7 1C.8 4.3.5 6.2.5 6.2S.2 8.4.2 10.6v2.1c0 2.2.3 4.4.3 4.4s.3 1.9 1.1 2.7c1 .9 2.4.9 3 1 2.2.2 9.4.2 9.4.2s4.8 0 7.7-.2c.5-.1 1.7-.1 2.7-1 .8-.8 1.1-2.7 1.1-2.7s.3-2.2.3-4.4v-2.1c0-2.2-.3-4.4-.3-4.4zM9.7 15.5V8.4l6.6 3.6-6.6 3.5z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">.NET Core 101 — Official Beginner Series</div>
+        <div class="res-sub">dotnet · Microsoft Channel</div>
+        <div class="res-tag tag-youtube">YouTube</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+    <a class="res-card" href="https://www.youtube.com/playlist?list=PLillGF-RfqbbiTGgA77tGO426V3hRF9iE" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(224,62,62,.15);color:#e03e3e">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2s-.3-1.9-1.1-2.7c-1-.9-2.2-1-2.7-1C16.8 2.3 12 2.3 12 2.3s-4.8 0-7.7.2c-.5.1-1.7.1-2.7 1C.8 4.3.5 6.2.5 6.2S.2 8.4.2 10.6v2.1c0 2.2.3 4.4.3 4.4s.3 1.9 1.1 2.7c1 .9 2.4.9 3 1 2.2.2 9.4.2 9.4.2s4.8 0 7.7-.2c.5-.1 1.7-.1 2.7-1 .8-.8 1.1-2.7 1.1-2.7s.3-2.2.3-4.4v-2.1c0-2.2-.3-4.4-.3-4.4zM9.7 15.5V8.4l6.6 3.6-6.6 3.5z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">ASP.NET MVC Crash Course</div>
+        <div class="res-sub">Traversy Media · ~1.5 hrs</div>
+        <div class="res-tag tag-youtube">YouTube</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+    <a class="res-card" href="https://www.youtube.com/watch?v=AopeJjkcRvU" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(224,62,62,.15);color:#e03e3e">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2s-.3-1.9-1.1-2.7c-1-.9-2.2-1-2.7-1C16.8 2.3 12 2.3 12 2.3s-4.8 0-7.7.2c-.5.1-1.7.1-2.7 1C.8 4.3.5 6.2.5 6.2S.2 8.4.2 10.6v2.1c0 2.2.3 4.4.3 4.4s.3 1.9 1.1 2.7c1 .9 2.4.9 3 1 2.2.2 9.4.2 9.4.2s4.8 0 7.7-.2c.5-.1 1.7-.1 2.7-1 .8-.8 1.1-2.7 1.1-2.7s.3-2.2.3-4.4v-2.1c0-2.2-.3-4.4-.3-4.4zM9.7 15.5V8.4l6.6 3.6-6.6 3.5z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">ASP.NET Core Web API Full Course</div>
+        <div class="res-sub">freeCodeCamp · ~6 hrs</div>
+        <div class="res-tag tag-youtube">YouTube</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+    <a class="res-card" href="https://www.youtube.com/watch?v=Fbe7World8Y" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(224,62,62,.15);color:#e03e3e">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2s-.3-1.9-1.1-2.7c-1-.9-2.2-1-2.7-1C16.8 2.3 12 2.3 12 2.3s-4.8 0-7.7.2c-.5.1-1.7.1-2.7 1C.8 4.3.5 6.2.5 6.2S.2 8.4.2 10.6v2.1c0 2.2.3 4.4.3 4.4s.3 1.9 1.1 2.7c1 .9 2.4.9 3 1 2.2.2 9.4.2 9.4.2s4.8 0 7.7-.2c.5-.1 1.7-.1 2.7-1 .8-.8 1.1-2.7 1.1-2.7s.3-2.2.3-4.4v-2.1c0-2.2-.3-4.4-.3-4.4zM9.7 15.5V8.4l6.6 3.6-6.6 3.5z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">Entity Framework Core Full Course</div>
+        <div class="res-sub">freeCodeCamp · ~5 hrs</div>
+        <div class="res-tag tag-youtube">YouTube</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+  </div>
+
+  <!-- Free Platforms -->
+  <h3>🎓 Free Course Platforms</h3>
+  <div class="res-grid">
+
+    <a class="res-card" href="https://learn.microsoft.com/en-us/training/paths/aspnet-core-web-app/" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(79,142,247,.15);color:var(--accent)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">Microsoft Learn — ASP.NET Core Path</div>
+        <div class="res-sub">learn.microsoft.com · Free + Badges</div>
+        <div class="res-tag tag-free">Free</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+    <a class="res-card" href="https://www.freecodecamp.org/news/tag/asp-net/" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(56,217,169,.15);color:var(--accent2)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">freeCodeCamp — ASP.NET Articles</div>
+        <div class="res-sub">freecodecamp.org · Articles &amp; Tutorials</div>
+        <div class="res-tag tag-free">Free</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+    <a class="res-card" href="https://dotnet.microsoft.com/en-us/learn/dotnet/hello-world-tutorial/intro" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(192,132,252,.15);color:var(--accent4)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">.NET Hello World In-Browser Tutorial</div>
+        <div class="res-sub">dotnet.microsoft.com · No install needed</div>
+        <div class="res-tag tag-free">Free</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+    <a class="res-card" href="https://www.tutorialsteacher.com/mvc/asp.net-mvc-tutorials" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(247,147,79,.15);color:var(--accent3)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">TutorialsTeacher — MVC Step by Step</div>
+        <div class="res-sub">tutorialsteacher.com · Beginner friendly</div>
+        <div class="res-tag tag-free">Free</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+    <a class="res-card" href="https://www.w3schools.com/cs/index.php" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(56,217,169,.15);color:var(--accent2)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l4 2.18V17l7 4 7-4v-5.82L23 9 12 3zm-1 13.99v-5l-5-2.73V6.99l6 3.28 6-3.28v2.27l-5 2.73v5l-2 1.14-2-1.14z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">W3Schools — C# Tutorial</div>
+        <div class="res-sub">w3schools.com · Interactive examples</div>
+        <div class="res-tag tag-free">Free</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+    <a class="res-card" href="https://github.com/dotnet/aspnetcore" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(136,135,128,.15);color:var(--muted)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.729.083-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.418-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">ASP.NET Core GitHub — Source Code</div>
+        <div class="res-sub">github.com/dotnet · Read the source!</div>
+        <div class="res-tag tag-free">Free</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+  </div>
+
+  <!-- Practice -->
+  <h3>💻 Practice & Tools</h3>
+  <div class="res-grid">
+
+    <a class="res-card" href="https://dotnetfiddle.net/" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(79,142,247,.15);color:var(--accent)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">.NET Fiddle — Run C# in Browser</div>
+        <div class="res-sub">dotnetfiddle.net · No setup needed</div>
+        <div class="res-tag tag-tool">Tool</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+    <a class="res-card" href="https://code.visualstudio.com/docs/languages/csharp" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(56,217,169,.15);color:var(--accent2)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17 8C8 10 5.9 16.17 3.82 20.82L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20c4 0 4-2 8-2s4 2 8 2v-2c-4 0-4-2-8-2-1.13 0-1.9.16-2.53.33C14.28 12.63 16 9.66 17 8z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">VS Code + C# Extension</div>
+        <div class="res-sub">code.visualstudio.com · Free IDE</div>
+        <div class="res-tag tag-tool">Tool</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+    <a class="res-card" href="https://github.com/jasontaylordev/CleanArchitecture" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(192,132,252,.15);color:var(--accent4)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.729.083-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.418-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">Clean Architecture Template</div>
+        <div class="res-sub">github.com · Real-world starter project</div>
+        <div class="res-tag tag-tool">Tool</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+    <a class="res-card" href="https://roadmap.sh/aspnet-core" target="_blank" rel="noopener">
+      <div class="res-icon" style="background:rgba(247,147,79,.15);color:var(--accent3)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M21 3L3 10.53v.98l6.84 2.65L12.48 21h.98L21 3z"/></svg>
+      </div>
+      <div class="res-body">
+        <div class="res-title">ASP.NET Core Developer Roadmap</div>
+        <div class="res-sub">roadmap.sh · Visual learning path</div>
+        <div class="res-tag tag-free">Free</div>
+      </div>
+      <div class="res-arrow">↗</div>
+    </a>
+
+  </div>
+
+  <div class="tip" style="margin-top:28px">✅ <strong>Recommended learning path:</strong> Start with <strong>Microsoft Learn</strong> (official, structured) → Watch <strong>kudvenkat's playlist</strong> on YouTube (beginner-friendly) → Build a project using the <strong>Clean Architecture Template</strong> → Use <strong>.NET Fiddle</strong> to experiment with C# concepts on the go.</div>
+
+</div>
+
+</main>
+</div>
+
+
+
+<footer style="
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 28px 40px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--muted);
+">
+  <!-- Left: copyright -->
+  <div style="display:flex;align-items:center;gap:6px;">
+    <span style="font-family:'IBM Plex Mono',monospace;color:var(--border);font-size:11px;">&copy;</span>
+    <span><strong style="color:var(--text);">2025 Abhijit</strong> &nbsp;&middot;&nbsp; All rights reserved</span>
+  </div>
+
+  <!-- Center: made with love -->
+  <div style="display:flex;align-items:center;gap:6px;">
+    <span>Made with</span>
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#e03e3e" style="flex-shrink:0;vertical-align:middle;">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+    </svg>
+    <span>by <strong style="color:var(--text);">Abhijit</strong></span>
+  </div>
+
+  <!-- Right: LinkedIn -->
+  <a
+    href="https://www.linkedin.com/in/abhijitdevtechui/"
+    target="_blank"
+    rel="noopener"
+    style="display:flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none;font-weight:500;border:1px solid rgba(79,142,247,.3);padding:7px 14px;border-radius:20px;transition:background .15s;"
+    onmouseover="this.style.background='rgba(79,142,247,.1)'"
+    onmouseout="this.style.background='transparent'"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#4f8ef7">
+      <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+    </svg>
+    <span>abhijitdevtechui</span>
+  </a>
+</footer>
+
+
+<script>
+  /* ── Navigation ── */
+  const navItems = document.querySelectorAll('.nav-item');
+  const sections  = document.querySelectorAll('.section');
+
+  function show(i) {
+    navItems.forEach((n, idx) => n.classList.toggle('active', idx === i));
+    sections.forEach((s, idx) => s.classList.toggle('active', idx === i));
+    window.scrollTo(0, 0);
+    closeSidebar();
+  }
+
+  /* ── Mobile sidebar ── */
+  function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    const ham     = document.getElementById('ham');
+    const overlay = document.getElementById('overlay');
+    const isOpen  = sidebar.classList.toggle('open');
+    ham.classList.toggle('open', isOpen);
+    overlay.classList.toggle('show', isOpen);
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+  }
+
+  function closeSidebar() {
+    document.querySelector('.sidebar').classList.remove('open');
+    document.getElementById('ham').classList.remove('open');
+    document.getElementById('overlay').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  /* ── Interview Q tabs ── */
+  /* Tab buttons have id="tab-{name}", panels have id="panel-{name}" */
+  function switchTab(name) {
+    var levels = ['easy', 'medium', 'hard'];
+    levels.forEach(function(l) {
+      /* panel visibility */
+      var panel = document.getElementById('panel-' + l);
+      if (panel) panel.classList.toggle('active', l === name);
+      /* tab active state */
+      var tab = document.getElementById('tab-' + l);
+      if (tab) {
+        tab.classList.remove('active-easy', 'active-medium', 'active-hard');
+        if (l === name) tab.classList.add('active-' + l);
+      }
+    });
+  }
+
+  /* ── Q&A accordion — handles both toggleQ and toggleQA calls ── */
+  function toggleQ(item)  { item.classList.toggle('open'); }
+  function toggleQA(item) { item.classList.toggle('open'); }
+
+  /* ── Wrap tables for horizontal scroll ── */
+  document.querySelectorAll('table').forEach(function(t) {
+    if (!t.closest('.table-wrap')) {
+      var w = document.createElement('div');
+      w.className = 'table-wrap';
+      t.parentNode.insertBefore(w, t);
+      w.appendChild(t);
+    }
+  });
+</script>
+</body>
+</html>
